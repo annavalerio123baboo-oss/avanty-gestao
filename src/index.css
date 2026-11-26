@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --brand-primary: #0891B2;
+    --brand-primary-hover: #077C99;
+    --brand-on-primary: #FFFFFF;
+    --brand-soft: #E0F2FE;
+    --brand-accent: #22D3EE;
+    --brand-bg: #F4F7FA;
+    --brand-text: #0B1E3D;
+    --brand-muted: #5A687D;
+    --brand-border: #CBD5E1;
+    --brand-sidebar-bg: #0A192F;
+    --brand-sidebar-text: #FFFFFF;
+    --brand-sidebar-muted: #CBD5E1;
+    --brand-sidebar-border: rgba(255, 255, 255, 0.12);
+    --brand-sidebar-control: #112748;
+    --brand-banner-bg: #0A192F;
+    --brand-banner-text: #FFFFFF;
+    --brand-banner-muted: #CBD5E1;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--brand-bg);
+    color: var(--brand-text);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@keyframes avantyGoldOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes avantyGoldCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.avanty-gold-overlay-enter {
+  animation: avantyGoldOverlayIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.avanty-gold-card-enter {
+  animation: avantyGoldCardIn 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avanty-gold-overlay-enter,
+  .avanty-gold-card-enter {
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

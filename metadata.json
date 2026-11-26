@@ -1,0 +1,6 @@
+{
+  "name": "AVANTY GESTÃO",
+  "description": "Sistema de gestão comercial, PDV, estoque e financeiro para mercados e mercearias.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
