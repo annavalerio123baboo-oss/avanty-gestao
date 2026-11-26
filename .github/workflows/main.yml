@@ -1,0 +1,32 @@
+
+name: AVANTY Android Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo do AVANTY
+        uses: actions/checkout@v4
+
+      - name: Configurar Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Instalar dependencias
+        run: bun install --frozen-lockfile
+
+      - name: Verificar estrutura do projeto
+        run: |
+          echo "Verificando package.json"
+          cat package.json
+          echo "Verificando configuracao Vite"
+          ls -la
+          
+      - name: Compilar AVANTY
+        run: bun run build
+        
