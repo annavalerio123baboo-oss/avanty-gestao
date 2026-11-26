@@ -1,0 +1,55 @@
+
+name: AVANTY Gestão - Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Instalar dependências
+        run: bun install --frozen-lockfile
+
+      - name: Gerar versão de produção
+        run: bun run build
+
+      - name: Verificar plataforma Android
+        run: |
+          if [ ! -d android ]; then
+            echo "ERRO: Plataforma Android não encontrada."
+            echo "Adicione a plataforma Android ao projeto antes de compilar."
+            exit 1
+          fi
+
+      - name: Sincronizar Capacitor
+        run: bunx cap sync android
+
+      - name: Gerar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AVANTY-Gestao-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
