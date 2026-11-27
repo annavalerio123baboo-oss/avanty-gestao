@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AVANTY GESTÃO</string>
+    <string name="title_activity_main">AVANTY GESTÃO</string>
+    <string name="package_name">com.avanty.gestao</string>
+    <string name="custom_url_scheme">com.avanty.gestao</string>
+</resources>
