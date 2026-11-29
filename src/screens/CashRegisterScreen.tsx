@@ -326,7 +326,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
       <div className={reportSession ? 'space-y-6 no-print' : 'space-y-6'}>
         {/* Cabeçalho de Status e Ações Rápidas */}
         <section
-          className="bg-white border rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+          className="bg-white border rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
           style={{ borderColor: 'var(--brand-border)' }}
         >
           <div className="space-y-1.5 min-w-0">
@@ -334,13 +334,13 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
               <span
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold border ${
                   activeCashSession
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    ? 'bg-[#F4B6C8]/45 text-[#5C132E] border-[#F4B6C8]'
                     : 'bg-slate-100 text-slate-700 border-slate-200'
                 }`}
               >
                 {activeCashSession ? (
                   <>
-                    <Unlock className="w-3.5 h-3.5 text-emerald-700" />
+                    <Unlock className="w-3.5 h-3.5 text-[#7A183D]" />
                     <span>Caixa Aberto · {activeCashSession.codigo}</span>
                   </>
                 ) : (
@@ -355,7 +355,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
               </span>
             </div>
 
-            <h2 className="font-display text-lg font-bold" style={{ color: 'var(--brand-text)' }}>
+            <h2 className="font-display text-base sm:text-lg font-bold" style={{ color: 'var(--brand-text)' }}>
               {activeCashSession
                 ? `Sessão iniciada em ${formatDateTime(activeCashSession.dataHoraAbertura)} por ${activeCashSession.operadorAbertura}`
                 : 'Nenhuma sessão de caixa aberta nesta empresa'}
@@ -387,7 +387,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
             {!activeCashSession ? (
               canOpenCloseCash ? (
                 <button
@@ -397,7 +397,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                     setOpenObs('');
                     setOpenModalVisible(true);
                   }}
-                  className="min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition-opacity hover:opacity-95"
+                  className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-opacity hover:opacity-95"
                   style={{
                     backgroundColor: 'var(--brand-primary)',
                     color: 'var(--brand-on-primary)',
@@ -423,9 +423,9 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                         setMovementReason('');
                         setMovementModalType('SANGRIA');
                       }}
-                      className="min-h-[44px] px-3.5 py-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 text-xs sm:text-sm font-semibold flex items-center gap-1.5"
+                      className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5"
                     >
-                      <ArrowDownCircle className="w-4 h-4" />
+                      <ArrowDownCircle className="w-4 h-4 shrink-0" />
                       <span>Sangria</span>
                     </button>
                     <button
@@ -435,9 +435,9 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                         setMovementReason('');
                         setMovementModalType('SUPRIMENTO');
                       }}
-                      className="min-h-[44px] px-3.5 py-2 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs sm:text-sm font-semibold flex items-center gap-1.5"
+                      className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-lg border border-[#E493AB] bg-[#F4B6C8]/45 text-[#5C132E] hover:bg-[#F4B6C8]/75 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5"
                     >
-                      <ArrowUpCircle className="w-4 h-4" />
+                      <ArrowUpCircle className="w-4 h-4 shrink-0" />
                       <span>Suprimento</span>
                     </button>
                   </>
@@ -446,10 +446,10 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => onNavigate('sales')}
-                    className="min-h-[44px] px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-semibold flex items-center gap-1.5 bg-white hover:bg-slate-50"
+                    className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-lg border text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50"
                     style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-text)' }}
                   >
-                    <ShoppingCart className="w-4 h-4" style={{ color: 'var(--brand-primary)' }} />
+                    <ShoppingCart className="w-4 h-4 shrink-0" style={{ color: 'var(--brand-primary)' }} />
                     <span>Ir para PDV</span>
                   </button>
                 )}
@@ -461,13 +461,13 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                       setCloseObs('');
                       setCloseModalVisible(true);
                     }}
-                    className="min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-opacity hover:opacity-95"
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-opacity hover:opacity-95"
                     style={{
                       backgroundColor: 'var(--brand-banner-bg)',
                       color: 'var(--brand-banner-text)',
                     }}
                   >
-                    <Lock className="w-4 h-4" />
+                    <Lock className="w-4 h-4 shrink-0" />
                     <span>Fechar Caixa</span>
                   </button>
                 ) : (
@@ -510,7 +510,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
 
         {/* Sub-navegação: Caixa Atual, Histórico e (somente Proprietário) Permissões & Auditoria */}
         <div
-          className="inline-flex flex-wrap p-1 rounded-lg border gap-1"
+          className="flex flex-wrap sm:inline-flex w-full sm:w-auto p-1 rounded-lg border gap-1"
           style={{
             backgroundColor: 'var(--brand-soft)',
             borderColor: 'var(--brand-border)',
@@ -519,38 +519,38 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
           <button
             type="button"
             onClick={() => setActiveTab('current')}
-            className={`min-h-[40px] px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors ${
+            className={`min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors ${
               activeTab === 'current'
                 ? 'bg-white text-[var(--brand-text)] shadow-xs'
                 : 'text-[var(--brand-muted)] hover:text-[var(--brand-text)]'
             }`}
           >
-            <Calculator className="w-4 h-4" />
+            <Calculator className="w-4 h-4 shrink-0" />
             <span>Caixa Atual</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('history')}
-            className={`min-h-[40px] px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors ${
+            className={`min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors ${
               activeTab === 'history'
                 ? 'bg-white text-[var(--brand-text)] shadow-xs'
                 : 'text-[var(--brand-muted)] hover:text-[var(--brand-text)]'
             }`}
           >
-            <History className="w-4 h-4" />
+            <History className="w-4 h-4 shrink-0" />
             <span>Histórico de Sessões ({companyCashSessions.length})</span>
           </button>
           {isOwner && (
             <button
               type="button"
               onClick={() => setActiveTab('permissions')}
-              className={`min-h-[40px] px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors ${
+              className={`min-h-[40px] px-3.5 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors ${
                 activeTab === 'permissions'
                   ? 'bg-white text-[var(--brand-text)] shadow-xs'
                   : 'text-[var(--brand-muted)] hover:text-[var(--brand-text)]'
               }`}
             >
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>Permissões de Caixa & Auditoria</span>
             </button>
           )}
@@ -586,7 +586,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                   <p className="text-xs font-medium" style={{ color: 'var(--brand-muted)' }}>
                     Dinheiro Esperado na Gaveta
                   </p>
-                  <p className="font-mono text-2xl font-bold text-emerald-700 tabular-nums mt-2">
+                  <p className="font-mono text-2xl font-bold text-[#8B1E47] tabular-nums mt-2">
                     {formatCurrency(activeSessionMetrics.valorEsperadoDinheiro)}
                   </p>
                   <p className="text-xs mt-1" style={{ color: 'var(--brand-muted)' }}>
@@ -623,7 +623,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                     Suprimentos & Sangrias
                   </p>
                   <div className="mt-2 space-y-1">
-                    <p className="font-mono text-sm font-bold text-emerald-700 tabular-nums">
+                    <p className="font-mono text-sm font-bold text-[#8B1E47] tabular-nums">
                       + {formatCurrency(activeSessionMetrics.totalSuprimentos)} suprimentos
                     </p>
                     <p className="font-mono text-sm font-bold text-rose-700 tabular-nums">
@@ -708,10 +708,10 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                           <div className="min-w-0 space-y-0.5">
                             <div className="flex items-center gap-2">
                               <span
-                                className={`text-[11px] font-bold px-2 py-0.5 rounded ${
+                                className={`text-[11px] font-bold px-2 py-0.5 rounded border ${
                                   mov.tipo === 'SANGRIA'
-                                    ? 'bg-rose-100 text-rose-800'
-                                    : 'bg-emerald-100 text-emerald-800'
+                                    ? 'bg-rose-100 text-rose-800 border-rose-200'
+                                    : 'bg-[#F4B6C8]/45 text-[#5C132E] border-[#F4B6C8]'
                                 }`}
                               >
                                 {mov.tipo === 'SANGRIA' ? 'Sangria' : 'Suprimento'}
@@ -727,7 +727,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                           </div>
                           <span
                             className={`font-mono text-sm font-bold tabular-nums shrink-0 ${
-                              mov.tipo === 'SANGRIA' ? 'text-rose-700' : 'text-emerald-700'
+                              mov.tipo === 'SANGRIA' ? 'text-rose-700' : 'text-[#8B1E47]'
                             }`}
                           >
                             {mov.tipo === 'SANGRIA' ? '−' : '+'} {formatCurrency(mov.valor)}
@@ -888,7 +888,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr
@@ -926,10 +926,10 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                         </td>
                         <td className="py-3 px-4">
                           <span
-                            className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                            className={`text-xs font-semibold px-2 py-0.5 rounded border ${
                               isClosed
-                                ? 'bg-slate-100 text-slate-700'
-                                : 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-slate-100 text-slate-700 border-slate-200'
+                                : 'bg-[#F4B6C8]/45 text-[#5C132E] border-[#F4B6C8]'
                             }`}
                           >
                             {isClosed ? 'Fechada' : 'Aberta'}
@@ -970,7 +970,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                             <span
                               className={
                                 summary.diferenca > 0
-                                  ? 'text-emerald-700'
+                                  ? 'text-[#8B1E47]'
                                   : summary.diferenca < 0
                                     ? 'text-rose-700'
                                     : 'text-slate-700'
@@ -1005,6 +1005,96 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                   )}
                 </tbody>
               </table>
+            </div>
+
+            <div className="md:hidden divide-y divide-slate-200">
+              {filteredHistorySessions.map((cs) => {
+                const summary = computeCashSessionMetrics(
+                  cs,
+                  companySales,
+                  companyCashMovements
+                );
+                const isClosed = cs.status === 'FECHADA';
+                return (
+                  <div key={cs.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-sm font-bold text-[var(--brand-text)] tabular-nums">
+                            {cs.codigo}
+                          </span>
+                          <span
+                            className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
+                              isClosed
+                                ? 'bg-slate-100 text-slate-700 border-slate-200'
+                                : 'bg-[#F4B6C8]/45 text-[#5C132E] border-[#F4B6C8]'
+                            }`}
+                          >
+                            {isClosed ? 'Fechada' : 'Aberta'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 mt-1">
+                          Abertura: <span className="font-mono">{formatDateTime(cs.dataHoraAbertura)}</span> · {cs.operadorAbertura}
+                        </p>
+                        {isClosed && cs.dataHoraFechamento && (
+                          <p className="text-xs text-slate-500">
+                            Fech.: <span className="font-mono">{formatDateTime(cs.dataHoraFechamento)}</span> · {cs.operadorFechamento}
+                          </p>
+                        )}
+                      </div>
+                      <span className="font-mono text-sm font-bold text-[var(--brand-text)] tabular-nums shrink-0">
+                        {formatCurrency(summary.totalVendas)}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg border text-xs" style={{ backgroundColor: 'var(--brand-bg)', borderColor: 'var(--brand-border)' }}>
+                      <div>
+                        <span className="text-slate-500 block">Esperado Din.</span>
+                        <span className="font-mono font-semibold text-[var(--brand-text)] tabular-nums">
+                          {formatCurrency(summary.valorEsperadoDinheiro)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block">
+                          {isClosed ? 'Diferença' : 'Inicial'}
+                        </span>
+                        {isClosed ? (
+                          <span
+                            className={`font-mono font-bold tabular-nums ${
+                              summary.diferenca > 0
+                                ? 'text-[#8B1E47]'
+                                : summary.diferenca < 0
+                                  ? 'text-rose-700'
+                                  : 'text-slate-700'
+                            }`}
+                          >
+                            {summary.diferenca > 0 ? '+' : ''}
+                            {formatCurrency(summary.diferenca)}
+                          </span>
+                        ) : (
+                          <span className="font-mono font-semibold text-[var(--brand-text)] tabular-nums">
+                            {formatCurrency(summary.valorInicial)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setReportSession(cs)}
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-slate-300 text-xs font-semibold text-[var(--brand-text)] hover:bg-slate-50 flex items-center justify-center gap-1.5"
+                    >
+                      <Printer className="w-4 h-4" />
+                      <span>Ver / Imprimir Relatório</span>
+                    </button>
+                  </div>
+                );
+              })}
+              {filteredHistorySessions.length === 0 && (
+                <div className="p-8 text-center text-sm text-slate-500">
+                  Nenhuma sessão de caixa registrada para esta empresa.
+                </div>
+              )}
             </div>
           </section>
         ) : (
@@ -1062,9 +1152,9 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                             onClick={() =>
                               handleToggleEmployeeCashAuth(account.id, allowed, account.nome)
                             }
-                            className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                            className={`w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${
                               allowed
-                                ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                                ? 'bg-[#F4B6C8]/45 border-[#E493AB] text-[#5C132E] hover:bg-[#F4B6C8]/75'
                                 : 'bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-100'
                             } disabled:opacity-50`}
                           >
@@ -1073,7 +1163,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                               : 'Não Autorizado (Conceder)'}
                           </button>
                         ) : (
-                          <span className="text-xs font-semibold text-emerald-700">
+                          <span className="inline-block px-2.5 py-1 rounded-md bg-[#F4B6C8]/35 border border-[#F4B6C8] text-xs font-semibold text-[#5C132E]">
                             Autorizado pelo perfil ({membership.papel === 'ADMIN' ? 'Proprietário' : 'Gerente'})
                           </span>
                         )}
@@ -1135,16 +1225,16 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
       {/* Modal Abrir Caixa */}
       {openModalVisible && (
         <div
-          className="no-print fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="no-print fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
         >
           <form
             onSubmit={handleOpenCashSubmit}
-            className="w-full max-w-md bg-white rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl"
+            className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl max-h-[92dvh] flex flex-col"
           >
             <div
-              className="px-5 py-4 border-b-2 flex items-center justify-between"
+              className="px-5 py-4 border-b-2 flex items-center justify-between shrink-0"
               style={{
                 backgroundColor: 'var(--brand-banner-bg)',
                 color: 'var(--brand-banner-text)',
@@ -1155,19 +1245,19 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => setOpenModalVisible(false)}
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-black/10"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-black/10"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-5 space-y-4">
+            <div className="p-5 space-y-4 overflow-y-auto">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Operador Autenticado (vinculado automaticamente)
                 </label>
                 <div className="w-full min-h-[42px] px-3 rounded-lg border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>{authenticatedOperatorName}</span>
+                  <UserCheck className="w-4 h-4 text-[#9D2E58] shrink-0" />
+                  <span className="truncate">{authenticatedOperatorName}</span>
                 </div>
               </div>
               <div>
@@ -1181,7 +1271,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                   value={openInitialCash}
                   onChange={(e) => setOpenInitialCash(e.target.value)}
                   placeholder="0,00"
-                  className="w-full min-h-[42px] px-3 rounded-lg border border-slate-300 font-mono text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-slate-300 font-mono text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
                 />
               </div>
               <div>
@@ -1193,24 +1283,24 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                   value={openObs}
                   onChange={(e) => setOpenObs(e.target.value)}
                   placeholder="Ex: Fundo de troco conferido no turno da manhã"
-                  className="w-full min-h-[42px] px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
                 />
               </div>
             </div>
             <div
-              className="p-4 border-t border-[var(--brand-border)] flex justify-end gap-2"
+              className="p-4 border-t border-[var(--brand-border)] flex justify-end gap-2 shrink-0"
               style={{ backgroundColor: 'var(--brand-bg)' }}
             >
               <button
                 type="button"
                 onClick={() => setOpenModalVisible(false)}
-                className="min-h-[42px] px-4 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+                className="flex-1 sm:flex-none min-h-[44px] px-4 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] px-5 rounded-lg text-xs font-semibold"
+                className="flex-1 sm:flex-none min-h-[44px] px-5 rounded-lg text-xs font-semibold"
                 style={{
                   backgroundColor: 'var(--brand-primary)',
                   color: 'var(--brand-on-primary)',
@@ -1226,16 +1316,16 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
       {/* Modal Sangria / Suprimento */}
       {movementModalType && activeCashSession && (
         <div
-          className="no-print fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="no-print fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
         >
           <form
             onSubmit={handleMovementSubmit}
-            className="w-full max-w-md bg-white rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl"
+            className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl max-h-[92dvh] flex flex-col"
           >
             <div
-              className="px-5 py-4 border-b-2 flex items-center justify-between"
+              className="px-5 py-4 border-b-2 flex items-center justify-between shrink-0"
               style={{
                 backgroundColor: 'var(--brand-banner-bg)',
                 color: 'var(--brand-banner-text)',
@@ -1250,12 +1340,12 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => setMovementModalType(null)}
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-black/10"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-black/10"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-5 space-y-4">
+            <div className="p-5 space-y-4 overflow-y-auto">
               {movementModalType === 'SANGRIA' && activeSessionMetrics && (
                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
                   Dinheiro disponível esperado em gaveta:{' '}
@@ -1275,7 +1365,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                   value={movementValue}
                   onChange={(e) => setMovementValue(e.target.value)}
                   placeholder="0,00"
-                  className="w-full min-h-[42px] px-3 rounded-lg border border-slate-300 font-mono text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-slate-300 font-mono text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
                 />
               </div>
               <div>
@@ -1292,7 +1382,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                       ? 'Ex: Retirada para cofre / pagamento entregador'
                       : 'Ex: Reforço de moedas e cédulas para troco'
                   }
-                  className="w-full min-h-[42px] px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
                 />
               </div>
               <div>
@@ -1300,25 +1390,25 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                   Responsável Autenticado
                 </label>
                 <div className="w-full min-h-[42px] px-3 rounded-lg border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>{authenticatedOperatorName}</span>
+                  <UserCheck className="w-4 h-4 text-[#9D2E58] shrink-0" />
+                  <span className="truncate">{authenticatedOperatorName}</span>
                 </div>
               </div>
             </div>
             <div
-              className="p-4 border-t border-[var(--brand-border)] flex justify-end gap-2"
+              className="p-4 border-t border-[var(--brand-border)] flex justify-end gap-2 shrink-0"
               style={{ backgroundColor: 'var(--brand-bg)' }}
             >
               <button
                 type="button"
                 onClick={() => setMovementModalType(null)}
-                className="min-h-[42px] px-4 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+                className="flex-1 sm:flex-none min-h-[44px] px-4 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] px-5 rounded-lg text-xs font-semibold"
+                className="flex-1 sm:flex-none min-h-[44px] px-5 rounded-lg text-xs font-semibold"
                 style={{
                   backgroundColor: 'var(--brand-primary)',
                   color: 'var(--brand-on-primary)',
@@ -1334,13 +1424,13 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
       {/* Modal Fechar Caixa */}
       {closeModalVisible && activeCashSession && activeSessionMetrics && (
         <div
-          className="no-print fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="no-print fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
         >
           <form
             onSubmit={handleCloseCashSubmit}
-            className="w-full max-w-lg bg-white rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl max-h-[92vh] flex flex-col"
+            className="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl max-h-[92dvh] flex flex-col"
           >
             <div
               className="px-5 py-4 border-b-2 flex items-center justify-between shrink-0"
@@ -1356,7 +1446,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => setCloseModalVisible(false)}
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-black/10"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-black/10"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1382,7 +1472,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                     + {formatCurrency(activeSessionMetrics.porFormaPagamento.dinheiro)}
                   </span>
                 </div>
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-[#8B1E47] font-medium">
                   <span>Suprimentos:</span>
                   <span className="font-mono font-semibold tabular-nums">
                     + {formatCurrency(activeSessionMetrics.totalSuprimentos)}
@@ -1413,13 +1503,13 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                   Operador Autenticado pelo Fechamento
                 </label>
                 <div className="w-full min-h-[42px] px-3 rounded-lg border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>{authenticatedOperatorName}</span>
+                  <UserCheck className="w-4 h-4 text-[#9D2E58] shrink-0" />
+                  <span className="truncate">{authenticatedOperatorName}</span>
                 </div>
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
                   <label className="block text-xs font-semibold text-slate-700">
                     Valor Contado em Dinheiro na Gaveta (R$) *
                   </label>
@@ -1443,7 +1533,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                   value={closeCountedCash}
                   onChange={(e) => setCloseCountedCash(e.target.value)}
                   placeholder="0,00"
-                  className="w-full min-h-[42px] px-3 rounded-lg border border-slate-300 font-mono text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-slate-300 font-mono text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
                 />
               </div>
 
@@ -1451,7 +1541,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                 <div
                   className={`p-3 rounded-lg border text-xs flex items-center justify-between font-semibold ${
                     closePreviewDiff > 0
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                      ? 'bg-[#F4B6C8]/35 border-[#F4B6C8] text-[#5C132E]'
                       : closePreviewDiff < 0
                         ? 'bg-rose-50 border-rose-200 text-rose-800'
                         : 'bg-slate-50 border-slate-200 text-slate-800'
@@ -1480,7 +1570,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
                   value={closeObs}
                   onChange={(e) => setCloseObs(e.target.value)}
                   placeholder="Ex: Justificativa de diferença ou turno encerrado"
-                  className="w-full min-h-[42px] px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
                 />
               </div>
 
@@ -1500,13 +1590,13 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => setCloseModalVisible(false)}
-                className="min-h-[42px] px-4 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700"
+                className="flex-1 sm:flex-none min-h-[44px] px-4 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] px-5 rounded-lg text-xs font-semibold"
+                className="flex-1 sm:flex-none min-h-[44px] px-5 rounded-lg text-xs font-semibold"
                 style={{
                   backgroundColor: 'var(--brand-primary)',
                   color: 'var(--brand-on-primary)',
@@ -1522,11 +1612,11 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
       {/* Modal Relatório / Impressão da Sessão */}
       {reportSession && reportMetrics && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg bg-white rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl max-h-[92vh] flex flex-col">
+          <div className="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl max-h-[92dvh] flex flex-col">
             <div
               className="px-5 py-4 border-b-2 flex items-center justify-between no-print shrink-0"
               style={{
@@ -1541,7 +1631,7 @@ export const CashRegisterScreen: React.FC<CashRegisterScreenProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => setReportSession(null)}
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg hover:bg-black/10"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-black/10"
               >
                 <X className="w-4 h-4" />
               </button>

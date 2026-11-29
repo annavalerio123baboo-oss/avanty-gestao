@@ -30,6 +30,20 @@
     -webkit-tap-highlight-color: transparent;
     background-color: var(--brand-bg);
     color: var(--brand-text);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    min-height: 100dvh;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
   }
 
   h1, h2, h3, h4, .font-display {

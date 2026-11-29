@@ -298,14 +298,14 @@ export const Layout: React.FC<LayoutProps> = ({ activeScreen, onNavigate, childr
       <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
         {/* Top Bar (Desktop 64px / Mobile 52px) */}
         <header
-          className="no-print sticky top-0 z-30 h-[52px] lg:h-16 bg-white/95 backdrop-blur-md border-b px-4 lg:px-8 flex items-center justify-between gap-4"
+          className="no-print sticky top-0 z-30 h-[56px] lg:h-16 bg-white/95 backdrop-blur-md border-b px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2 sm:gap-4"
           style={{ borderColor: 'var(--brand-border)' }}
         >
           {/* Esquerda: Logotipo da Empresa (ou Nome quando sem logo) + Título da Tela */}
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             {showCustomLogo ? (
               <div
-                className="h-9 lg:h-10 max-w-[120px] sm:max-w-[150px] rounded-lg flex items-center justify-center shrink-0 overflow-hidden border bg-white px-1.5"
+                className="h-8 sm:h-9 lg:h-10 max-w-[96px] sm:max-w-[140px] rounded-lg flex items-center justify-center shrink-0 overflow-hidden border bg-white px-1.5"
                 style={{ borderColor: 'var(--brand-accent)' }}
               >
                 <img
@@ -313,12 +313,12 @@ export const Layout: React.FC<LayoutProps> = ({ activeScreen, onNavigate, childr
                   alt={activeTheme.nomeComercial}
                   referrerPolicy="no-referrer"
                   onError={() => setLogoLoadError(true)}
-                  className="h-7 lg:h-8 w-auto max-w-full object-contain"
+                  className="h-6 sm:h-7 lg:h-8 w-auto max-w-full object-contain"
                 />
               </div>
             ) : (
               <div
-                className="lg:hidden px-2.5 py-1 rounded-md border text-[11px] font-bold truncate max-w-[130px] shrink-0"
+                className="lg:hidden px-2 py-1 rounded-md border text-[11px] font-bold truncate max-w-[100px] sm:max-w-[130px] shrink-0"
                 style={{
                   backgroundColor: 'var(--brand-soft)',
                   color: 'var(--brand-text)',
@@ -367,27 +367,27 @@ export const Layout: React.FC<LayoutProps> = ({ activeScreen, onNavigate, childr
               <button
                 type="button"
                 onClick={() => onNavigate('sales')}
-                className="min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
+                className="min-h-[40px] sm:min-h-[42px] px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-opacity hover:opacity-90 whitespace-nowrap shrink-0"
                 style={{
                   backgroundColor: 'var(--brand-primary)',
                   color: 'var(--brand-on-primary)',
                 }}
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 shrink-0" />
                 <span>Nova Venda</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => onNavigate('products')}
-                className="min-h-[40px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 border"
+                className="min-h-[40px] sm:min-h-[42px] px-2.5 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 border"
                 style={{
                   backgroundColor: 'var(--brand-sidebar-bg)',
                   color: 'var(--brand-sidebar-text)',
                   borderColor: 'var(--brand-border)',
                 }}
               >
-                <Package className="w-4 h-4" />
+                <Package className="w-4 h-4 shrink-0" />
                 <span>Ver Estoque</span>
               </button>
             )}
@@ -395,7 +395,7 @@ export const Layout: React.FC<LayoutProps> = ({ activeScreen, onNavigate, childr
         </header>
 
         {/* Conteúdo da Tela */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-10 max-w-7xl w-full mx-auto">
+        <main className="flex-1 px-3 py-4 sm:p-6 lg:p-8 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-10 max-w-7xl w-full mx-auto overflow-x-clip">
           {persistenceError && (
             <div
               role="alert"
@@ -451,7 +451,7 @@ export const Layout: React.FC<LayoutProps> = ({ activeScreen, onNavigate, childr
                   setMobileMenuOpen(false);
                   onNavigate(item.id);
                 }}
-                className="flex flex-col items-center justify-center min-h-[44px] transition-colors"
+                className="flex flex-col items-center justify-center min-h-[44px] min-w-0 px-0.5 transition-colors"
                 style={{
                   color: isActive
                     ? activeTheme.isLightTheme
@@ -473,7 +473,7 @@ export const Layout: React.FC<LayoutProps> = ({ activeScreen, onNavigate, childr
                   }
                 />
                 <span
-                  className={`text-[10px] mt-1 whitespace-nowrap ${
+                  className={`text-[10px] mt-1 whitespace-nowrap truncate max-w-full ${
                     isActive ? 'font-bold' : 'font-medium'
                   }`}
                 >
@@ -519,7 +519,7 @@ export const Layout: React.FC<LayoutProps> = ({ activeScreen, onNavigate, childr
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="w-full bg-white rounded-t-3xl p-5 pb-8 space-y-5 border-t"
+            className="w-full bg-white rounded-t-3xl p-5 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] space-y-5 border-t max-h-[88dvh] overflow-y-auto"
             style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-text)' }}
             onClick={(e) => e.stopPropagation()}
           >

@@ -9,11 +9,11 @@ export const AVANTY_DEFAULT_COLORS: CompanyBrandingColors = {
 };
 
 export const CANTINHO_TIA_FE_COLORS: CompanyBrandingColors = {
-  primary: '#78A982',
-  soft: '#DCEEDD',
-  accent: '#E8A0B5',
-  background: '#F5FAF4',
-  text: '#315D3B',
+  primary: '#F4B6C8',
+  soft: '#FCE8EF',
+  accent: '#E287A3',
+  background: '#FDF7F9',
+  text: '#5C132E',
 };
 
 export const AVANTY_DEFAULT_BRANDING: CompanyBranding = {
@@ -111,7 +111,7 @@ export function contrastRatio(hexA: string, hexB: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-export function getReadableOnColor(bgHex: string, preferredDark = '#17331E'): string {
+export function getReadableOnColor(bgHex: string, preferredDark = '#3D0E20'): string {
   const whiteContrast = contrastRatio(bgHex, '#FFFFFF');
   if (whiteContrast >= 4.5) return '#FFFFFF';
   const darkContrast = contrastRatio(bgHex, preferredDark);
@@ -206,7 +206,7 @@ export function resolveCompanyTheme(company: Company): ResolvedCompanyTheme {
     colors.primary === AVANTY_DEFAULT_COLORS.primary &&
     colors.background === AVANTY_DEFAULT_COLORS.background;
 
-  const preferredDarkOnPrimary = mixHex(colors.text, '#091A0D', 0.45);
+  const preferredDarkOnPrimary = mixHex(colors.text, '#1A0810', 0.45);
   const onPrimary = getReadableOnColor(colors.primary, preferredDarkOnPrimary);
   const primaryHover = mixHex(colors.primary, '#000000', 0.12);
 
@@ -215,7 +215,7 @@ export function resolveCompanyTheme(company: Company): ResolvedCompanyTheme {
     ? '#FFFFFF'
     : contrastRatio(sidebarBg, colors.text) >= 4.5
     ? colors.text
-    : getReadableOnColor(sidebarBg, '#17331E');
+    : getReadableOnColor(sidebarBg, '#3D0E20');
   const sidebarMutedText = isAvantyDefault
     ? '#CBD5E1'
     : mixHex(sidebarText, sidebarBg, 0.25);

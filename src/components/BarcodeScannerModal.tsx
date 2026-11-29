@@ -394,18 +394,18 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
             </p>
           )}
 
-          <form onSubmit={handleManualSubmit} className="space-y-2">
+          <form onSubmit={handleManualSubmit} className="space-y-2 pb-safe">
             <label className="block text-xs font-medium" style={{ color: 'var(--brand-muted)' }}>
               Digitar ou bipar código de barras (EAN-13 ou AVT)
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-col min-[360px]:flex-row gap-2">
               <input
                 type="text"
                 inputMode="text"
                 value={manualCode}
                 onChange={(e) => setManualCode(e.target.value)}
                 placeholder="Ex: 7896006744115 ou AVT-0001"
-                className="flex-1 min-h-[44px] px-3.5 rounded-lg border text-sm font-mono focus:outline-none"
+                className="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-lg border text-sm font-mono focus:outline-none"
                 style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-text)' }}
                 autoFocus
               />

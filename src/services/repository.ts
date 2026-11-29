@@ -1,6 +1,11 @@
 import {
+  createCleanCommercialSeedData,
   createDemoSeedData,
   createPilotCantinhoSeedSlice,
+  DEMO_SEED_PRODUCT_IDS,
+  DEMO_SEED_SALE_IDS,
+  DEMO_SEED_STOCK_MOVEMENT_IDS,
+  DEMO_SEED_TRANSACTION_IDS,
   PILOT_COMPANY_ID,
 } from '../data/seedData';
 import { getSupabasePublicConfig } from '../lib/supabaseConfig';
@@ -37,6 +42,8 @@ const LEGACY_STORAGE_KEY = 'avanty_gestao_db_v1';
 const META_STORAGE_KEY = 'avanty_gestao_meta_v2';
 const AUTH_STORAGE_KEY = 'avanty_gestao_auth_v2';
 const COMPANY_KEY_PREFIX = 'avanty_gestao_company_v2_';
+export const PRE_CLEANUP_BACKUP_STORAGE_KEY = 'avanty_gestao_backup_pre_cleanup_v1';
+export const CURRENT_COMMERCIAL_CLEANUP_VERSION = 2;
 
 interface StoredMeta {
   version: number;
@@ -44,6 +51,8 @@ interface StoredMeta {
   activeCompanyId: string;
   companies: Company[];
   pilotCantinhoSeeded?: boolean;
+  commercialCleanupVersion?: number;
+  commercialCleanupAppliedAt?: string;
 }
 
 interface StoredAuthRegistry {
@@ -131,19 +140,27 @@ function normalizeCompanyBranding(company: Company): Company {
       ? CANTINHO_TIA_FE_COLORS
       : AVANTY_DEFAULT_COLORS;
 
+  const rawColors = company.branding.colors;
+  const isLegacyGreenCantinho =
+    company.branding.presetId === 'cantinho_tia_fe' &&
+    normalizeHexColor(rawColors?.primary || '', '') === '#78A982' &&
+    normalizeHexColor(rawColors?.soft || '', '') === '#DCEEDD';
+
   return {
     ...company,
     branding: {
       nomeComercial: (company.branding.nomeComercial || company.nomeFantasia).trim(),
       logoUrl: sanitizeLogoUrl(company.branding.logoUrl),
       presetId: company.branding.presetId || 'custom',
-      colors: {
-        primary: normalizeHexColor(company.branding.colors?.primary || '', defaults.primary),
-        soft: normalizeHexColor(company.branding.colors?.soft || '', defaults.soft),
-        accent: normalizeHexColor(company.branding.colors?.accent || '', defaults.accent),
-        background: normalizeHexColor(company.branding.colors?.background || '', defaults.background),
-        text: normalizeHexColor(company.branding.colors?.text || '', defaults.text),
-      },
+      colors: isLegacyGreenCantinho
+        ? { ...CANTINHO_TIA_FE_COLORS }
+        : {
+            primary: normalizeHexColor(rawColors?.primary || '', defaults.primary),
+            soft: normalizeHexColor(rawColors?.soft || '', defaults.soft),
+            accent: normalizeHexColor(rawColors?.accent || '', defaults.accent),
+            background: normalizeHexColor(rawColors?.background || '', defaults.background),
+            text: normalizeHexColor(rawColors?.text || '', defaults.text),
+          },
       updatedAt: company.branding.updatedAt,
     },
   };
@@ -366,6 +383,7 @@ export interface StorageLike {
 export interface LoadSnapshotResult {
   snapshot: AppDatabaseSnapshot;
   error?: string;
+  cleanupStats?: SelectiveCleanupStats;
 }
 
 export interface ResetSnapshotResult {
@@ -406,15 +424,268 @@ function classifyStorageError(err: unknown, phase: 'read' | 'write' = 'write'): 
     : 'Não foi possível salvar os dados no armazenamento local do navegador.';
 }
 
+export interface SelectiveCleanupStats {
+  removedProductsCount: number;
+  removedSalesCount: number;
+  removedStockMovementsCount: number;
+  removedCashSessionsCount: number;
+  removedCashMovementsCount: number;
+  removedSaleTransactionsCount: number;
+  removedSyncQueueItemsCount: number;
+  resetAvtCountersCompanies: string[];
+}
+
+export interface PreCleanupBackupRecord {
+  backupFormat: 'AVANTY_PRE_CLEANUP_BACKUP_V1';
+  createdAt: string;
+  activeCompanyId: string;
+  companies: Company[];
+  avtCounters: Record<string, number>;
+  cashControlEnabledByCompany: Record<string, boolean>;
+  categories: CategoryRecord[];
+  products: Product[];
+  stockMovements: StockMovement[];
+  sales: Sale[];
+  transactions: FinancialTransaction[];
+  cashSessions: CashRegisterSession[];
+  cashMovements: CashMovement[];
+  syncQueue: SyncQueueItem[];
+}
+
+export interface SelectiveCleanupStorageResult {
+  ok: boolean;
+  alreadyCleaned?: boolean;
+  backupKey?: string;
+  stats?: SelectiveCleanupStats;
+  snapshot?: AppDatabaseSnapshot;
+  error?: string;
+}
+
+/**
+ * Limpeza seletiva de dados operacionais de teste para preparação comercial:
+ * - Remove todos os produtos fictícios/de teste (`products`)
+ * - Remove todas as movimentações de vendas de teste (`sales`)
+ * - Remove todas as entradas, saídas e ajustes de estoque de teste (`stockMovements`)
+ * - Remove sessões e movimentações de caixa de teste (`cashSessions`, `cashMovements`)
+ * - Remove transações de demonstração (`DEMO_SEED_TRANSACTION_IDS`) e lançamentos de Vendas PDV
+ * - Zera contadores AVT (`avtCounters`) e limpa itens operacionais correspondentes na fila de sync
+ * - Preserva 100% das empresas, branding, logotipos, cores, categorias, usuários, senhas, PINs, permissões, auditorias e lançamentos manuais reais.
+ */
+export function cleanupOperationalTestDataInSnapshot(
+  snapshot: AppDatabaseSnapshot
+): { snapshot: AppDatabaseSnapshot; stats: SelectiveCleanupStats } {
+  const removedSaleIds = new Set(snapshot.sales.map((s) => s.id));
+  const removedTransactionIds = new Set<string>();
+
+  const preservedTransactions = snapshot.transactions.filter((tx) => {
+    const isLinkedToRemovedSale = Boolean(tx.saleId && removedSaleIds.has(tx.saleId));
+    const isPdvSaleCategory = tx.categoria === 'Vendas PDV';
+    const isDemoTransaction = DEMO_SEED_TRANSACTION_IDS.has(tx.id);
+    if (isLinkedToRemovedSale || isPdvSaleCategory || isDemoTransaction) {
+      removedTransactionIds.add(tx.id);
+      return false;
+    }
+    return true;
+  });
+
+  const existingQueue = snapshot.syncQueue || [];
+  const preservedQueue = existingQueue.filter((item) => {
+    if (
+      item.entity === 'product' ||
+      item.entity === 'stock_movement' ||
+      item.entity === 'sale' ||
+      item.entity === 'cash_session' ||
+      item.entity === 'cash_movement'
+    ) {
+      return false;
+    }
+    if (item.entity === 'transaction' && removedTransactionIds.has(item.recordId)) {
+      return false;
+    }
+    return true;
+  });
+
+  const resetCounters: Record<string, number> = {};
+  const resetAvtCountersCompanies: string[] = [];
+  for (const company of snapshot.companies) {
+    resetCounters[company.id] = 0;
+    resetAvtCountersCompanies.push(company.id);
+  }
+
+  const existingCashSessions = snapshot.cashSessions || [];
+  const existingCashMovements = snapshot.cashMovements || [];
+
+  const stats: SelectiveCleanupStats = {
+    removedProductsCount: snapshot.products.length,
+    removedSalesCount: snapshot.sales.length,
+    removedStockMovementsCount: snapshot.stockMovements.length,
+    removedCashSessionsCount: existingCashSessions.length,
+    removedCashMovementsCount: existingCashMovements.length,
+    removedSaleTransactionsCount: removedTransactionIds.size,
+    removedSyncQueueItemsCount: existingQueue.length - preservedQueue.length,
+    resetAvtCountersCompanies,
+  };
+
+  const cleaned = normalizeSnapshot({
+    ...snapshot,
+    avtCounters: resetCounters,
+    products: [],
+    stockMovements: [],
+    sales: [],
+    cashSessions: [],
+    cashMovements: [],
+    transactions: preservedTransactions,
+    syncQueue: preservedQueue,
+  });
+
+  return { snapshot: cleaned, stats };
+}
+
+/**
+ * Remove exclusivamente registros residuais identificados de demonstração (`DEMO_SEED_*`)
+ * durante atualizações incrementais (v1 -> v2), preservando integralmente quaisquer dados reais
+ * cadastrados após a limpeza inicial.
+ */
+export function cleanupResidualDemoDataInSnapshot(
+  snapshot: AppDatabaseSnapshot
+): { snapshot: AppDatabaseSnapshot; stats: SelectiveCleanupStats } {
+  const removedProductIds = new Set<string>();
+  const preservedProducts = snapshot.products.filter((p) => {
+    if (DEMO_SEED_PRODUCT_IDS.has(p.id)) {
+      removedProductIds.add(p.id);
+      return false;
+    }
+    return true;
+  });
+
+  const removedMovementIds = new Set<string>();
+  const preservedMovements = snapshot.stockMovements.filter((m) => {
+    if (DEMO_SEED_STOCK_MOVEMENT_IDS.has(m.id)) {
+      removedMovementIds.add(m.id);
+      return false;
+    }
+    return true;
+  });
+
+  const removedSaleIds = new Set<string>();
+  const preservedSales = snapshot.sales.filter((s) => {
+    if (DEMO_SEED_SALE_IDS.has(s.id)) {
+      removedSaleIds.add(s.id);
+      return false;
+    }
+    return true;
+  });
+
+  const removedTransactionIds = new Set<string>();
+  const preservedTransactions = snapshot.transactions.filter((tx) => {
+    const isDemoTx = DEMO_SEED_TRANSACTION_IDS.has(tx.id);
+    const isLinkedToDemoSale = Boolean(tx.saleId && DEMO_SEED_SALE_IDS.has(tx.saleId));
+    if (isDemoTx || isLinkedToDemoSale) {
+      removedTransactionIds.add(tx.id);
+      return false;
+    }
+    return true;
+  });
+
+  const existingQueue = snapshot.syncQueue || [];
+  const preservedQueue = existingQueue.filter((item) => {
+    if (item.entity === 'product' && removedProductIds.has(item.recordId)) return false;
+    if (item.entity === 'stock_movement' && removedMovementIds.has(item.recordId)) return false;
+    if (item.entity === 'sale' && removedSaleIds.has(item.recordId)) return false;
+    if (item.entity === 'transaction' && removedTransactionIds.has(item.recordId)) return false;
+    return true;
+  });
+
+  const stats: SelectiveCleanupStats = {
+    removedProductsCount: removedProductIds.size,
+    removedSalesCount: removedSaleIds.size,
+    removedStockMovementsCount: removedMovementIds.size,
+    removedCashSessionsCount: 0,
+    removedCashMovementsCount: 0,
+    removedSaleTransactionsCount: removedTransactionIds.size,
+    removedSyncQueueItemsCount: existingQueue.length - preservedQueue.length,
+    resetAvtCountersCompanies: [],
+  };
+
+  const cleaned = normalizeSnapshot({
+    ...snapshot,
+    products: preservedProducts,
+    stockMovements: preservedMovements,
+    sales: preservedSales,
+    transactions: preservedTransactions,
+    syncQueue: preservedQueue,
+  });
+
+  return { snapshot: cleaned, stats };
+}
+
+export function createPreCleanupBackupInStorage(
+  storage: StorageLike,
+  snapshot: AppDatabaseSnapshot,
+  now = new Date().toISOString(),
+  options?: { overwrite?: boolean }
+): { ok: boolean; backupKey: string; error?: string } {
+  try {
+    if (!options?.overwrite && storage.getItem(PRE_CLEANUP_BACKUP_STORAGE_KEY) !== null) {
+      return { ok: true, backupKey: PRE_CLEANUP_BACKUP_STORAGE_KEY };
+    }
+
+    const backup: PreCleanupBackupRecord = {
+      backupFormat: 'AVANTY_PRE_CLEANUP_BACKUP_V1',
+      createdAt: now,
+      activeCompanyId: snapshot.activeCompanyId,
+      companies: snapshot.companies,
+      avtCounters: snapshot.avtCounters || {},
+      cashControlEnabledByCompany: snapshot.cashControlEnabledByCompany || {},
+      categories: snapshot.categories || [],
+      products: snapshot.products,
+      stockMovements: snapshot.stockMovements,
+      sales: snapshot.sales,
+      transactions: snapshot.transactions,
+      cashSessions: snapshot.cashSessions || [],
+      cashMovements: snapshot.cashMovements || [],
+      syncQueue: snapshot.syncQueue || [],
+    };
+
+    storage.setItem(PRE_CLEANUP_BACKUP_STORAGE_KEY, JSON.stringify(backup));
+    return { ok: true, backupKey: PRE_CLEANUP_BACKUP_STORAGE_KEY };
+  } catch (err) {
+    const message = classifyStorageError(err, 'write');
+    console.error('Falha ao criar backup pré-limpeza no armazenamento local:', err);
+    return { ok: false, backupKey: PRE_CLEANUP_BACKUP_STORAGE_KEY, error: message };
+  }
+}
+
 export function persistSnapshotToStorage(
   storage: StorageLike,
   snapshot: AppDatabaseSnapshot,
-  options?: { removeKeysAfterSuccess?: string[] }
+  options?: {
+    removeKeysAfterSuccess?: string[];
+    commercialCleanupVersion?: number;
+    commercialCleanupAppliedAt?: string;
+  }
 ): { ok: boolean; error?: string } {
   const previousValues = new Map<string, string | null>();
   try {
     const normalized = normalizeSnapshot(snapshot);
     const validIds = new Set(normalized.companies.map((c) => c.id));
+
+    let existingMeta: StoredMeta | null = null;
+    try {
+      const existingMetaRaw = storage.getItem(META_STORAGE_KEY);
+      if (existingMetaRaw) {
+        existingMeta = JSON.parse(existingMetaRaw) as StoredMeta;
+      }
+    } catch {
+      existingMeta = null;
+    }
+
+    const resolvedCleanupVersion =
+      options?.commercialCleanupVersion ??
+      existingMeta?.commercialCleanupVersion ??
+      CURRENT_COMMERCIAL_CLEANUP_VERSION;
+    const resolvedCleanupAppliedAt =
+      options?.commercialCleanupAppliedAt ?? existingMeta?.commercialCleanupAppliedAt;
 
     const meta: StoredMeta = {
       version: 2,
@@ -422,6 +693,8 @@ export function persistSnapshotToStorage(
       activeCompanyId: normalized.activeCompanyId,
       companies: normalized.companies,
       pilotCantinhoSeeded: true,
+      commercialCleanupVersion: resolvedCleanupVersion,
+      ...(resolvedCleanupAppliedAt ? { commercialCleanupAppliedAt: resolvedCleanupAppliedAt } : {}),
     };
 
     const authRegistry: StoredAuthRegistry = {
@@ -528,7 +801,7 @@ export function persistSnapshotToStorage(
 export function loadSnapshotFromStorage(storage: StorageLike | null): LoadSnapshotResult {
   if (!storage) {
     return {
-      snapshot: normalizeSnapshot(createDemoSeedData()),
+      snapshot: normalizeSnapshot(createCleanCommercialSeedData()),
       error: 'Armazenamento local (localStorage) indisponível neste ambiente.',
     };
   }
@@ -653,55 +926,97 @@ export function loadSnapshotFromStorage(storage: StorageLike | null): LoadSnapsh
         });
 
         const recovery = recoverInterruptedSyncQueue(rawNormalizedLoaded);
-        const normalizedLoaded = recovery.snapshot;
-        if (recovery.recoveredCount > 0 || !meta.identityVersion) {
-          persistSnapshotToStorage(storage, normalizedLoaded);
-        }
-
-        if (partitionErrors.length > 0) {
-          return {
-            snapshot: normalizedLoaded,
-            error: `Alguns dados locais da(s) empresa(s) ${partitionErrors.join(', ')} estão corrompidos e não puderam ser lidos integralmente.`,
-          };
-        }
+        let workingSnapshot = recovery.snapshot;
 
         // Se o navegador já tinha dados salvos antes da empresa piloto Cantinho da Tia Fê,
-        // adiciona a empresa piloto uma única vez de forma não destrutiva sem apagar nada existente.
-        const hasPilot = normalizedLoaded.companies.some(
+        // adiciona apenas o perfil da empresa piloto sem reintroduzir produtos/vendas/movimentações fictícias.
+        const hasPilot = workingSnapshot.companies.some(
           (c) =>
             c.id === PILOT_COMPANY_ID ||
             c.nomeFantasia.toLowerCase().includes('cantinho da tia f')
         );
 
+        let pilotCompanyAdded = false;
         if (!meta.pilotCantinhoSeeded && !hasPilot) {
           const pilotSlice = createPilotCantinhoSeedSlice();
-          const merged = normalizeSnapshot({
-            ...normalizedLoaded,
+          workingSnapshot = normalizeSnapshot({
+            ...workingSnapshot,
             activeCompanyId: pilotSlice.company.id,
-            companies: [pilotSlice.company, ...normalizedLoaded.companies],
-            products: [...pilotSlice.products, ...normalizedLoaded.products],
-            stockMovements: [...pilotSlice.stockMovements, ...normalizedLoaded.stockMovements],
-            sales: [...pilotSlice.sales, ...normalizedLoaded.sales],
-            transactions: [...pilotSlice.transactions, ...normalizedLoaded.transactions],
+            companies: [pilotSlice.company, ...workingSnapshot.companies],
             companyOwnershipByCompany: {
-              ...(normalizedLoaded.companyOwnershipByCompany || {}),
+              ...(workingSnapshot.companyOwnershipByCompany || {}),
               [pilotSlice.company.id]: {
                 companyId: pilotSlice.company.id,
                 status: 'UNCLAIMED_NEW',
               },
             },
           });
-          const saveRes = persistSnapshotToStorage(storage, merged);
+          pilotCompanyAdded = true;
+        }
+
+        const prevCleanupVersion = meta.commercialCleanupVersion ?? 0;
+        const needsCommercialCleanup = prevCleanupVersion < CURRENT_COMMERCIAL_CLEANUP_VERSION;
+
+        if (needsCommercialCleanup) {
+          const now = new Date().toISOString();
+          const backupRes = createPreCleanupBackupInStorage(storage, workingSnapshot, now, {
+            overwrite: prevCleanupVersion >= 1,
+          });
+          if (!backupRes.ok) {
+            return {
+              snapshot: workingSnapshot,
+              error: backupRes.error,
+            };
+          }
+
+          const { snapshot: cleanedSnapshot, stats } =
+            prevCleanupVersion < 1
+              ? cleanupOperationalTestDataInSnapshot(workingSnapshot)
+              : cleanupResidualDemoDataInSnapshot(workingSnapshot);
+          const saveRes = persistSnapshotToStorage(storage, cleanedSnapshot, {
+            commercialCleanupVersion: CURRENT_COMMERCIAL_CLEANUP_VERSION,
+            commercialCleanupAppliedAt: now,
+          });
           if (!saveRes.ok) {
             return {
-              snapshot: normalizedLoaded,
+              snapshot: workingSnapshot,
               error: saveRes.error,
             };
           }
-          return { snapshot: merged };
+
+          if (partitionErrors.length > 0) {
+            return {
+              snapshot: cleanedSnapshot,
+              cleanupStats: stats,
+              error: `Alguns dados locais da(s) empresa(s) ${partitionErrors.join(', ')} estão corrompidos e não puderam ser lidos integralmente.`,
+            };
+          }
+
+          return { snapshot: cleanedSnapshot, cleanupStats: stats };
         }
 
-        return { snapshot: normalizedLoaded };
+        if (recovery.recoveredCount > 0 || !meta.identityVersion || pilotCompanyAdded) {
+          const saveRes = persistSnapshotToStorage(storage, workingSnapshot, {
+            commercialCleanupVersion:
+              meta.commercialCleanupVersion ?? CURRENT_COMMERCIAL_CLEANUP_VERSION,
+            commercialCleanupAppliedAt: meta.commercialCleanupAppliedAt,
+          });
+          if (!saveRes.ok && pilotCompanyAdded) {
+            return {
+              snapshot: recovery.snapshot,
+              error: saveRes.error,
+            };
+          }
+        }
+
+        if (partitionErrors.length > 0) {
+          return {
+            snapshot: workingSnapshot,
+            error: `Alguns dados locais da(s) empresa(s) ${partitionErrors.join(', ')} estão corrompidos e não puderam ser lidos integralmente.`,
+          };
+        }
+
+        return { snapshot: workingSnapshot };
       }
     }
 
@@ -722,9 +1037,13 @@ export function loadSnapshotFromStorage(storage: StorageLike | null): LoadSnapsh
       }
     }
 
-    // 3. Primeira execução: inicializa com dados demonstrativos
-    const initial = normalizeSnapshot(createDemoSeedData());
-    const saveRes = persistSnapshotToStorage(storage, initial);
+    // 3. Primeira execução: inicializa em modo comercial limpo (sem produtos/vendas/movimentações fictícias)
+    const now = new Date().toISOString();
+    const initial = normalizeSnapshot(createCleanCommercialSeedData());
+    const saveRes = persistSnapshotToStorage(storage, initial, {
+      commercialCleanupVersion: CURRENT_COMMERCIAL_CLEANUP_VERSION,
+      commercialCleanupAppliedAt: now,
+    });
     if (!saveRes.ok) {
       return {
         snapshot: initial,
@@ -738,10 +1057,108 @@ export function loadSnapshotFromStorage(storage: StorageLike | null): LoadSnapsh
     // Não sobrescreve o armazenamento local em caso de erro de leitura/corrupção,
     // preservando os registros existentes e exibindo alerta ao usuário.
     return {
-      snapshot: normalizeSnapshot(createDemoSeedData()),
+      snapshot: normalizeSnapshot(createCleanCommercialSeedData()),
       error: message,
     };
   }
+}
+
+export function executeSelectiveTestDataCleanupInStorage(
+  storage: StorageLike | null,
+  options?: { now?: string; force?: boolean }
+): SelectiveCleanupStorageResult {
+  if (!storage) {
+    return {
+      ok: false,
+      error: 'Armazenamento local (localStorage) indisponível neste ambiente.',
+    };
+  }
+
+  const now = options?.now || new Date().toISOString();
+  const currentLoad = loadSnapshotFromStorage(storage);
+  if (currentLoad.error) {
+    return {
+      ok: false,
+      snapshot: currentLoad.snapshot,
+      error: currentLoad.error,
+    };
+  }
+
+  if (currentLoad.cleanupStats && !options?.force) {
+    return {
+      ok: true,
+      alreadyCleaned: false,
+      backupKey: PRE_CLEANUP_BACKUP_STORAGE_KEY,
+      stats: currentLoad.cleanupStats,
+      snapshot: currentLoad.snapshot,
+    };
+  }
+
+  let alreadyCleaned = false;
+  try {
+    const metaRaw = storage.getItem(META_STORAGE_KEY);
+    if (metaRaw) {
+      const meta = JSON.parse(metaRaw) as StoredMeta;
+      alreadyCleaned =
+        (meta.commercialCleanupVersion ?? 0) >= CURRENT_COMMERCIAL_CLEANUP_VERSION;
+    }
+  } catch {
+    alreadyCleaned = false;
+  }
+
+  if (alreadyCleaned && !options?.force) {
+    const hasResidualOperationalData =
+      currentLoad.snapshot.products.length > 0 ||
+      currentLoad.snapshot.sales.length > 0 ||
+      currentLoad.snapshot.stockMovements.length > 0 ||
+      (currentLoad.snapshot.cashSessions || []).length > 0 ||
+      (currentLoad.snapshot.cashMovements || []).length > 0 ||
+      currentLoad.snapshot.transactions.some((t) => DEMO_SEED_TRANSACTION_IDS.has(t.id));
+
+    if (!hasResidualOperationalData) {
+      return {
+        ok: true,
+        alreadyCleaned: true,
+        backupKey: PRE_CLEANUP_BACKUP_STORAGE_KEY,
+        snapshot: currentLoad.snapshot,
+      };
+    }
+  }
+
+  const backupRes = createPreCleanupBackupInStorage(storage, currentLoad.snapshot, now, {
+    overwrite: Boolean(options?.force),
+  });
+  if (!backupRes.ok) {
+    return {
+      ok: false,
+      snapshot: currentLoad.snapshot,
+      error: backupRes.error || 'Não foi possível criar backup antes da limpeza.',
+    };
+  }
+
+  const { snapshot: cleanedSnapshot, stats } = cleanupOperationalTestDataInSnapshot(
+    currentLoad.snapshot
+  );
+  const saveRes = persistSnapshotToStorage(storage, cleanedSnapshot, {
+    commercialCleanupVersion: CURRENT_COMMERCIAL_CLEANUP_VERSION,
+    commercialCleanupAppliedAt: now,
+  });
+
+  if (!saveRes.ok) {
+    return {
+      ok: false,
+      snapshot: currentLoad.snapshot,
+      error: saveRes.error || 'Não foi possível persistir a limpeza no armazenamento local.',
+    };
+  }
+
+  return {
+    ok: true,
+    alreadyCleaned: false,
+    backupKey: backupRes.backupKey,
+    stats,
+    snapshot: cleanedSnapshot,
+  };
 }
 
 export function resetDemoSnapshotInStorage(storage: StorageLike | null): ResetSnapshotResult {
@@ -878,7 +1295,7 @@ class LocalStorageGestaoRepository implements IGestaoRepository {
     const { storage, error } = getSafeLocalStorage();
     if (!storage) {
       return {
-        snapshot: normalizeSnapshot(createDemoSeedData()),
+        snapshot: normalizeSnapshot(createCleanCommercialSeedData()),
         error,
       };
     }

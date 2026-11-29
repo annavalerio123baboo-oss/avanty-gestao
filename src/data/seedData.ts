@@ -1243,3 +1243,103 @@ export function createDemoSeedData(): AppDatabaseSnapshot {
     identityAuditLogs: [],
   };
 }
+
+export const DEMO_SEED_PRODUCT_IDS: ReadonlySet<string> = new Set([
+  'prod_ctf_01',
+  'prod_ctf_02',
+  'prod_ctf_03',
+  'prod_ctf_04',
+  'prod_ctf_05',
+  'prod_ctf_06',
+  'prod_01',
+  'prod_02',
+  'prod_03',
+  'prod_04',
+  'prod_05',
+  'prod_06',
+  'prod_07',
+  'prod_08',
+  'prod_09',
+  'prod_10',
+  'prod_11',
+  'prod_12',
+  'prod_13',
+  'prod_14',
+  'prod_15',
+  'prod_b01',
+  'prod_b02',
+  'prod_b03',
+]);
+
+export const DEMO_SEED_SALE_IDS: ReadonlySet<string> = new Set([
+  'sale_ctf_01',
+  'sale_ctf_02',
+  'sale_001',
+  'sale_002',
+  'sale_003',
+  'sale_004',
+  'sale_005',
+  'sale_b01',
+]);
+
+export const DEMO_SEED_STOCK_MOVEMENT_IDS: ReadonlySet<string> = new Set([
+  'mov_ctf_01',
+  'mov_ctf_02',
+  'mov_01',
+  'mov_02',
+  'mov_03',
+  'mov_04',
+]);
+
+export const DEMO_SEED_TRANSACTION_IDS: ReadonlySet<string> = new Set([
+  'fin_ctf_01',
+  'fin_ctf_02',
+  'fin_ctf_03',
+  'fin_ctf_04',
+  'fin_ctf_05',
+  'fin_ctf_06',
+  'fin_ctf_07',
+  'fin_ctf_08',
+  'fin_ctf_09',
+  'fin_01',
+  'fin_02',
+  'fin_03',
+  'fin_04',
+  'fin_05',
+  'fin_06',
+  'fin_07',
+  'fin_08',
+  'fin_09',
+  'fin_10',
+  'fin_11',
+  'fin_12',
+  'fin_13',
+  'fin_14',
+  'fin_b01',
+  'fin_b02',
+]);
+
+/**
+ * Snapshot inicial limpo para operação comercial real:
+ * preserva as configurações, identificação e identidade visual das empresas,
+ * mantendo zerados produtos, vendas, movimentações de estoque e históricos operacionais.
+ */
+export function createCleanCommercialSeedData(): AppDatabaseSnapshot {
+  const demo = createDemoSeedData();
+  const avtCounters: Record<string, number> = {};
+  for (const company of demo.companies) {
+    avtCounters[company.id] = 0;
+  }
+
+  return {
+    ...demo,
+    avtCounters,
+    products: [],
+    stockMovements: [],
+    sales: [],
+    transactions: [],
+    cashSessions: [],
+    cashMovements: [],
+    syncQueue: [],
+  };
+}

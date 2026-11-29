@@ -544,19 +544,19 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
       <div
         className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
           activeCashSession
-            ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+            ? 'bg-[#F4B6C8]/35 border-[#F4B6C8] text-[#5C132E]'
             : isCashControlEnabled
               ? 'bg-amber-50 border-amber-300 text-amber-950'
               : 'bg-white border-[var(--brand-border)] text-[var(--brand-text)]'
         }`}
       >
-        <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+        <div className="flex items-center gap-2.5 text-xs sm:text-sm min-w-0">
           {activeCashSession ? (
-            <Unlock className="w-4 h-4 text-emerald-700 shrink-0" />
+            <Unlock className="w-4 h-4 text-[#7A183D] shrink-0" />
           ) : (
             <Lock className="w-4 h-4 text-amber-700 shrink-0" />
           )}
-          <div>
+          <div className="min-w-0">
             {activeCashSession ? (
               <span>
                 <strong>Caixa Aberto ({activeCashSession.codigo})</strong> · Operador:{' '}
@@ -577,7 +577,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={() => onNavigate('cash_register')}
-            className="min-h-[36px] px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 shrink-0"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-[36px] px-3 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 shrink-0"
             style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-text)' }}
           >
             <Calculator className="w-3.5 h-3.5" style={{ color: 'var(--brand-primary)' }} />
@@ -588,7 +588,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
       {/* Sub-navegação PDV vs Histórico */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
-          className="inline-flex p-1 rounded-lg border"
+          className="inline-flex p-1 rounded-lg border max-w-full overflow-x-auto"
           style={{
             backgroundColor: 'var(--brand-soft)',
             borderColor: 'var(--brand-border)',
@@ -597,7 +597,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={() => setActiveTab('pdv')}
-            className={`min-h-[40px] px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+            className={`min-h-[40px] px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
               activeTab === 'pdv'
                 ? 'bg-white text-[var(--brand-text)] shadow-xs'
                 : 'text-[var(--brand-muted)] hover:text-[var(--brand-text)]'
@@ -608,7 +608,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={() => setActiveTab('history')}
-            className={`min-h-[40px] px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+            className={`min-h-[40px] px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
               activeTab === 'history'
                 ? 'bg-white text-[var(--brand-text)] shadow-xs'
                 : 'text-[var(--brand-muted)] hover:text-[var(--brand-text)]'
@@ -622,14 +622,14 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
           <button
             type="button"
             onClick={() => setScannerOpen(true)}
-            className="min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-opacity hover:opacity-95 whitespace-nowrap border"
+            className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-opacity hover:opacity-95 whitespace-nowrap border"
             style={{
               backgroundColor: 'var(--brand-banner-bg)',
               color: 'var(--brand-banner-text)',
               borderColor: 'var(--brand-accent)',
             }}
           >
-            <ScanBarcode className="w-4 h-4" />
+            <ScanBarcode className="w-4 h-4 shrink-0" />
             <span>Ler Código de Barras</span>
           </button>
         )}
@@ -824,12 +824,12 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
                         </button>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => updateCartQuantity(item.productId, -step)}
-                            className="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100"
+                            className="w-10 h-10 rounded-lg border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100"
                             aria-label="Diminuir quantidade"
                           >
                             <Minus className="w-4 h-4" />
@@ -844,7 +844,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
                                 handleCartQuantityInputChange(item.productId, e.target.value)
                               }
                               onBlur={() => handleCartQuantityInputBlur(item)}
-                              className="w-20 min-h-[36px] px-2 rounded-lg border border-slate-300 text-center font-mono text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
+                              className="w-20 min-h-[40px] px-2 rounded-lg border border-slate-300 text-center font-mono text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
                             />
                             <span className="text-xs font-mono text-slate-500 w-7">
                               {item.unidade}
@@ -853,7 +853,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
                           <button
                             type="button"
                             onClick={() => updateCartQuantity(item.productId, step)}
-                            className="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100"
+                            className="w-10 h-10 rounded-lg border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100"
                             aria-label="Aumentar quantidade"
                           >
                             <Plus className="w-4 h-4" />
@@ -874,10 +874,10 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
 
             {/* Totais e Pagamento */}
             <div
-              className="p-5 border-t border-[var(--brand-border)] space-y-4"
+              className="p-4 sm:p-5 border-t border-[var(--brand-border)] space-y-4"
               style={{ backgroundColor: 'var(--brand-bg)' }}
             >
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 mb-1">
                     Desconto (R$)
@@ -922,7 +922,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
                       <span>Misto ({paymentSplits.length} formas)</span>
                       <span
                         className={`font-mono tabular-nums ${
-                          remainingMixedAmount === 0 ? 'text-emerald-700' : 'text-amber-700'
+                          remainingMixedAmount === 0 ? 'text-[#8B1E47] font-bold' : 'text-amber-700'
                         }`}
                       >
                         {remainingMixedAmount === 0
@@ -936,7 +936,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
 
               {isMixedPayment && (
                 <div className="p-3 rounded-lg border border-slate-200 bg-white space-y-2.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[var(--brand-text)]">
                       Dividir Pagamento (Total: {formatCurrency(total)})
                     </span>
@@ -949,7 +949,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
                             { formaPagamento: 'Outros', valorInput: '' },
                           ])
                         }
-                        className="text-[11px] font-semibold underline"
+                        className="text-[11px] font-semibold underline shrink-0"
                         style={{ color: 'var(--brand-primary)' }}
                       >
                         + Adicionar forma
@@ -958,7 +958,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
                   </div>
                   <div className="space-y-2">
                     {paymentSplits.map((row, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
+                      <div key={idx} className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                         <select
                           value={row.formaPagamento}
                           onChange={(e) =>
@@ -970,7 +970,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
                               )
                             )
                           }
-                          className="flex-1 min-h-[38px] px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-medium"
+                          className="flex-1 min-w-[120px] min-h-[40px] px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-medium"
                         >
                           {PAYMENT_METHODS.map((pm) => (
                             <option key={pm} value={pm}>
@@ -990,13 +990,13 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
                             )
                           }
                           placeholder="0,00"
-                          className="w-24 min-h-[38px] px-2.5 rounded-lg border border-slate-300 font-mono text-xs font-bold tabular-nums"
+                          className="w-24 min-h-[40px] px-2.5 rounded-lg border border-slate-300 font-mono text-xs font-bold tabular-nums"
                         />
                         <button
                           type="button"
                           onClick={() => handleFillRemainingInSplit(idx)}
                           title="Completar restante"
-                          className="min-h-[38px] px-2 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 shrink-0"
+                          className="min-h-[40px] px-2.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 shrink-0"
                         >
                           Rest.
                         </button>
@@ -1006,7 +1006,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
                             onClick={() =>
                               setPaymentSplits((prev) => prev.filter((_, i) => i !== idx))
                             }
-                            className="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 flex items-center justify-center shrink-0"
+                            className="w-9 h-9 rounded-lg text-slate-400 hover:text-rose-600 flex items-center justify-center shrink-0"
                             aria-label="Remover forma de pagamento"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -1019,7 +1019,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
               )}
 
               {cashDueAmount > 0 && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-slate-600 mb-1">
                       Valor Recebido em Dinheiro (R$)
@@ -1110,7 +1110,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr
@@ -1138,7 +1138,9 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
                     <td className="py-3 px-4">
                       <span
                         className={`text-xs font-semibold ${
-                          sale.status === 'CONCLUIDA' ? 'text-emerald-700' : 'text-rose-600'
+                          sale.status === 'CONCLUIDA'
+                            ? 'inline-block px-2 py-0.5 rounded bg-[#F4B6C8]/40 border border-[#F4B6C8] text-[#5C132E]'
+                            : 'text-rose-600'
                         }`}
                       >
                         {sale.status === 'CONCLUIDA' ? 'Concluída' : 'Cancelada'}
@@ -1180,6 +1182,64 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
               </tbody>
             </table>
           </div>
+
+          <div className="md:hidden divide-y divide-slate-200">
+            {filteredHistory.map((sale) => (
+              <div key={sale.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono text-sm font-bold text-[var(--brand-text)] tabular-nums">
+                        #{sale.numero}
+                      </span>
+                      <span
+                        className={`text-[11px] font-semibold ${
+                          sale.status === 'CONCLUIDA'
+                            ? 'px-2 py-0.5 rounded bg-[#F4B6C8]/40 border border-[#F4B6C8] text-[#5C132E]'
+                            : 'text-rose-600'
+                        }`}
+                      >
+                        {sale.status === 'CONCLUIDA' ? 'Concluída' : 'Cancelada'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-0.5 truncate">
+                      {formatSalePaymentLabel(sale)}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-400 tabular-nums">
+                      {formatDateTime(sale.createdAt)}
+                    </p>
+                  </div>
+                  <span className="font-mono text-base font-bold text-[var(--brand-text)] tabular-nums shrink-0">
+                    {formatCurrency(sale.total)}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setReceiptSale(sale)}
+                    className="flex-1 min-h-[44px] px-3 rounded-lg border border-slate-300 text-xs font-semibold text-[var(--brand-text)] hover:bg-slate-50 flex items-center justify-center gap-1.5"
+                  >
+                    <Receipt className="w-4 h-4" />
+                    <span>Ver Cupom</span>
+                  </button>
+                  {sale.status === 'CONCLUIDA' && canCancelSale && (
+                    <button
+                      type="button"
+                      onClick={() => handleCancelSale(sale.id)}
+                      className="min-h-[44px] px-3.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                    >
+                      Estornar
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+            {filteredHistory.length === 0 && (
+              <div className="p-8 text-center text-sm text-slate-500">
+                Nenhuma venda encontrada para o filtro informado.
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -1195,13 +1255,13 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
       {/* Modal Cupom Não-Fiscal */}
       {receiptSale && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm bg-white rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl">
+          <div className="w-full sm:max-w-sm bg-white rounded-t-2xl sm:rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl max-h-[92dvh] flex flex-col">
             <div
-              className="px-5 py-4 border-b-2 flex items-center justify-between no-print"
+              className="px-5 py-4 border-b-2 flex items-center justify-between no-print shrink-0"
               style={{
                 backgroundColor: 'var(--brand-banner-bg)',
                 color: 'var(--brand-banner-text)',
@@ -1220,7 +1280,7 @@ export const SalesScreen: React.FC<SalesScreenProps> = ({ onNavigate }) => {
               </button>
             </div>
 
-            <div className="p-5 font-mono text-xs text-[var(--brand-text)] space-y-3">
+            <div className="p-5 font-mono text-xs text-[var(--brand-text)] space-y-3 overflow-y-auto">
               <div className="text-center border-b border-dashed border-slate-300 pb-3">
                 {activeTheme.logoUrl && (
                   <img

@@ -5,7 +5,6 @@ const config: CapacitorConfig = {
   appId: 'com.avanty.gestao',
   appName: 'AVANTY Gestão',
   webDir: 'dist',
-  bundledWebRuntime: false
 };
 
 export default config;

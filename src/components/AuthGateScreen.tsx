@@ -385,17 +385,17 @@ export const AuthGateScreen: React.FC = () => {
 
   if (pendingOwnerKeyReveal) {
     return (
-      <div className="min-h-screen bg-[#0D0D10] text-slate-100 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-lg rounded-2xl border border-[#D4AF37]/40 bg-[#15151A] shadow-2xl p-6 sm:p-8 space-y-6">
+      <div className="min-h-screen bg-[#0D0D10] text-slate-100 flex items-center justify-center p-3 sm:p-6 overflow-x-clip">
+        <div className="w-full max-w-lg rounded-2xl border border-[#D4AF37]/40 bg-[#15151A] shadow-2xl p-5 sm:p-8 space-y-5 sm:space-y-6">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37]">
+            <div className="w-11 h-11 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37] shrink-0">
               <KeyRound className="w-6 h-6" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#D4AF37]">
                 AVANTY GESTÃO · SEGURANÇA
               </p>
-              <h1 className="text-xl font-bold text-white">Guarde sua Chave de Recuperação</h1>
+              <h1 className="text-lg sm:text-xl font-bold text-white">Guarde sua Chave de Recuperação</h1>
             </div>
           </div>
 
@@ -410,14 +410,14 @@ export const AuthGateScreen: React.FC = () => {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#D4AF37]/50 bg-black/50 p-4 flex items-center justify-between gap-3">
-            <code className="font-mono text-base sm:text-lg font-bold tracking-wider text-[#F3D77A] break-all">
+          <div className="rounded-xl border border-[#D4AF37]/50 bg-black/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <code className="font-mono text-sm sm:text-lg font-bold tracking-wider text-[#F3D77A] break-all">
               {pendingOwnerKeyReveal.recoveryKey}
             </code>
             <button
               type="button"
               onClick={handleCopyRecoveryKey}
-              className="shrink-0 min-h-[40px] px-3 rounded-lg bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 border border-[#D4AF37]/40 text-xs font-semibold text-[#F3D77A] flex items-center gap-1.5"
+              className="shrink-0 min-h-[44px] sm:min-h-[40px] px-3 rounded-lg bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 border border-[#D4AF37]/40 text-xs font-semibold text-[#F3D77A] flex items-center justify-center gap-1.5"
             >
               {copiedKey ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>{copiedKey ? 'Copiada' : 'Copiar'}</span>
@@ -448,17 +448,17 @@ export const AuthGateScreen: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0D0D10] text-slate-100 flex flex-col justify-center items-center p-4 sm:p-6">
-      <div className="w-full max-w-xl space-y-5">
+    <div className="min-h-screen bg-[#0D0D10] text-slate-100 flex flex-col justify-center items-center p-3 sm:p-6 overflow-x-clip">
+      <div className="w-full max-w-xl space-y-4 sm:space-y-5">
         {/* Cabeçalho da Marca */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#D4AF37]/30 bg-[#17171C]">
-            <ShieldCheck className="w-4 h-4 text-[#D4AF37]" />
-            <span className="text-xs font-semibold tracking-widest uppercase text-[#D4AF37]">
+          <div className="inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-full border border-[#D4AF37]/30 bg-[#17171C]">
+            <ShieldCheck className="w-4 h-4 text-[#D4AF37] shrink-0" />
+            <span className="text-[11px] sm:text-xs font-semibold tracking-widest uppercase text-[#D4AF37]">
               AVANTY GESTÃO · Acesso Seguro
             </span>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h1 className="font-display text-xl sm:text-3xl font-bold text-white tracking-tight">
             Identificação Individual de Usuários
           </h1>
           <p className="text-xs sm:text-sm text-slate-400">
@@ -584,7 +584,7 @@ export const AuthGateScreen: React.FC = () => {
                 setFeedback(null);
                 setActiveTab('recover');
               }}
-              className={`min-h-[48px] px-3 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
+              className={`col-span-2 sm:col-span-1 min-h-[48px] px-3 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 border-b-2 transition-colors ${
                 activeTab === 'recover'
                   ? 'border-[#D4AF37] text-[#F3D77A] bg-[#1A1A21]'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -595,14 +595,14 @@ export const AuthGateScreen: React.FC = () => {
             </button>
           </div>
 
-          <div className="p-5 sm:p-7 space-y-5">
+          <div className="p-4 sm:p-7 space-y-5">
             {feedback && (
               <div
                 role="alert"
                 className={`rounded-xl border p-3.5 text-xs sm:text-sm flex items-start gap-2.5 ${
                   feedback.type === 'error'
                     ? 'border-rose-500/40 bg-rose-950/40 text-rose-200'
-                    : 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200'
+                    : 'border-[#F4B6C8]/50 bg-[#F4B6C8]/15 text-[#F4B6C8]'
                 }`}
               >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />

@@ -92,40 +92,40 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, sales 
 
       {/* Resumo interativo do dia selecionado */}
       <div
-        className="grid grid-cols-3 gap-3 p-3 rounded-lg border mb-5"
+        className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-3 p-3 rounded-lg border mb-5"
         style={{
           backgroundColor: 'var(--brand-bg)',
           borderColor: 'var(--brand-border)',
         }}
       >
-        <div>
+        <div className="min-w-0">
           <span className="block text-[11px] font-medium" style={{ color: 'var(--brand-muted)' }}>
             Data
           </span>
           <span
-            className="font-mono text-sm font-semibold tabular-nums"
+            className="font-mono text-xs sm:text-sm font-semibold tabular-nums block truncate"
             style={{ color: 'var(--brand-text)' }}
           >
             {activeDay.label}
           </span>
         </div>
-        <div>
+        <div className="min-w-0">
           <span className="block text-[11px] font-medium" style={{ color: 'var(--brand-muted)' }}>
             Receitas
           </span>
           <span
-            className="font-mono text-sm font-semibold tabular-nums"
+            className="font-mono text-xs sm:text-sm font-semibold tabular-nums block truncate"
             style={{ color: 'var(--brand-text)' }}
           >
             {formatCurrency(activeDay.receitas)}
           </span>
         </div>
-        <div>
+        <div className="min-w-0">
           <span className="block text-[11px] font-medium" style={{ color: 'var(--brand-muted)' }}>
             Despesas
           </span>
           <span
-            className="font-mono text-sm font-semibold tabular-nums"
+            className="font-mono text-xs sm:text-sm font-semibold tabular-nums block truncate"
             style={{ color: 'var(--brand-text)' }}
           >
             {formatCurrency(activeDay.despesas)}
@@ -134,7 +134,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, sales 
       </div>
 
       {/* Gráfico de barras responsivo */}
-      <div className="grid grid-cols-7 gap-2 sm:gap-3 items-end h-44 pt-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-3 items-end h-44 pt-2">
         {daysData.map((day, idx) => {
           const recH = Math.max(day.receitas > 0 ? 6 : 2, Math.round((day.receitas / maxVal) * 100));
           const despH = Math.max(day.despesas > 0 ? 6 : 2, Math.round((day.despesas / maxVal) * 100));
@@ -146,7 +146,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, sales 
               type="button"
               onClick={() => setSelectedIdx(idx)}
               onMouseEnter={() => setSelectedIdx(idx)}
-              className="group flex flex-col items-center h-full justify-end rounded-lg px-1 py-1.5 transition-colors focus:outline-none"
+              className="group min-w-0 flex flex-col items-center h-full justify-end rounded-lg px-0.5 sm:px-1 py-1.5 transition-colors focus:outline-none"
               style={
                 isSelected
                   ? {
@@ -156,20 +156,20 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({ transactions, sales 
                   : undefined
               }
             >
-              <div className="w-full flex items-end justify-center gap-1 sm:gap-1.5 flex-1">
+              <div className="w-full flex items-end justify-center gap-0.5 sm:gap-1.5 flex-1">
                 <div
-                  className="w-3 sm:w-4 rounded-t-sm transition-all duration-200"
+                  className="w-2.5 sm:w-4 rounded-t-sm transition-all duration-200"
                   style={{ height: `${recH}%`, backgroundColor: 'var(--brand-primary)' }}
                   title={`Receitas: ${formatCurrency(day.receitas)}`}
                 />
                 <div
-                  className="w-3 sm:w-4 rounded-t-sm transition-all duration-200"
+                  className="w-2.5 sm:w-4 rounded-t-sm transition-all duration-200"
                   style={{ height: `${despH}%`, backgroundColor: 'var(--brand-text)' }}
                   title={`Despesas: ${formatCurrency(day.despesas)}`}
                 />
               </div>
               <span
-                className={`mt-2 text-[11px] font-mono tabular-nums ${
+                className={`mt-2 text-[10px] sm:text-[11px] font-mono tabular-nums ${
                   isSelected ? 'font-bold' : ''
                 }`}
                 style={{ color: isSelected ? 'var(--brand-text)' : 'var(--brand-muted)' }}

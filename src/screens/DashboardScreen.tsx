@@ -98,7 +98,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
     <div className="space-y-6">
       {/* Banner / Cabeçalho Executivo da Unidade */}
       <section
-        className="rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border"
+        className="rounded-xl p-4 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border"
         style={{
           backgroundColor: 'var(--brand-banner-bg)',
           color: 'var(--brand-banner-text)',
@@ -211,7 +211,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
       {/* KPIs Principais (Grid 4 Colunas) */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div
-          className="bg-white border rounded-xl p-5 flex flex-col justify-between"
+          className="bg-white border rounded-xl p-4 sm:p-5 flex flex-col justify-between min-w-0"
           style={{ borderColor: 'var(--brand-border)' }}
         >
           <div
@@ -219,11 +219,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
             style={{ color: 'var(--brand-muted)' }}
           >
             <span>Vendas Hoje</span>
-            <ArrowUpRight className="w-4 h-4" style={{ color: 'var(--brand-primary)' }} />
+            <ArrowUpRight className="w-4 h-4 shrink-0" style={{ color: 'var(--brand-primary)' }} />
           </div>
           <div className="mt-3">
             <p
-              className="font-mono text-2xl font-bold tabular-nums"
+              className="font-mono text-xl sm:text-2xl font-bold tabular-nums"
               style={{ color: 'var(--brand-text)' }}
             >
               {formatCurrency(metrics.vendasHojeTotal)}
@@ -236,7 +236,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
         </div>
 
         <div
-          className="bg-white border rounded-xl p-5 flex flex-col justify-between"
+          className="bg-white border rounded-xl p-4 sm:p-5 flex flex-col justify-between min-w-0"
           style={{ borderColor: 'var(--brand-border)' }}
         >
           <div
@@ -244,10 +244,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
             style={{ color: 'var(--brand-muted)' }}
           >
             <span>Receitas Recebidas</span>
-            <ArrowUpRight className="w-4 h-4 text-emerald-600" />
+            <span className="w-7 h-7 rounded-md bg-[#F4B6C8]/45 border border-[#F4B6C8] flex items-center justify-center text-[#6D1739] shrink-0">
+              <ArrowUpRight className="w-4 h-4" />
+            </span>
           </div>
           <div className="mt-3">
-            <p className="font-mono text-2xl font-bold text-emerald-700 tabular-nums">
+            <p className="font-mono text-xl sm:text-2xl font-bold text-[#8B1E47] tabular-nums">
               {formatCurrency(metrics.paidRevenues)}
             </p>
             <p className="text-xs mt-1" style={{ color: 'var(--brand-muted)' }}>
@@ -257,7 +259,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
         </div>
 
         <div
-          className="bg-white border rounded-xl p-5 flex flex-col justify-between"
+          className="bg-white border rounded-xl p-4 sm:p-5 flex flex-col justify-between min-w-0"
           style={{ borderColor: 'var(--brand-border)' }}
         >
           <div
@@ -265,11 +267,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
             style={{ color: 'var(--brand-muted)' }}
           >
             <span>Despesas Pagas</span>
-            <ArrowDownRight className="w-4 h-4 text-rose-600" />
+            <ArrowDownRight className="w-4 h-4 text-rose-600 shrink-0" />
           </div>
           <div className="mt-3">
             <p
-              className="font-mono text-2xl font-bold tabular-nums"
+              className="font-mono text-xl sm:text-2xl font-bold tabular-nums"
               style={{ color: 'var(--brand-text)' }}
             >
               {formatCurrency(metrics.paidExpenses)}
@@ -281,7 +283,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
         </div>
 
         <div
-          className="bg-white border rounded-xl p-5 flex flex-col justify-between"
+          className="bg-white border rounded-xl p-4 sm:p-5 flex flex-col justify-between min-w-0"
           style={{ borderColor: 'var(--brand-border)' }}
         >
           <div
@@ -289,11 +291,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
             style={{ color: 'var(--brand-muted)' }}
           >
             <span>Saldo em Caixa</span>
-            <Wallet className="w-4 h-4" style={{ color: 'var(--brand-primary)' }} />
+            <Wallet className="w-4 h-4 shrink-0" style={{ color: 'var(--brand-primary)' }} />
           </div>
           <div className="mt-3">
             <p
-              className={`font-mono text-2xl font-bold tabular-nums ${
+              className={`font-mono text-xl sm:text-2xl font-bold tabular-nums ${
                 metrics.saldoLiquido < 0 ? 'text-rose-700' : ''
               }`}
               style={metrics.saldoLiquido >= 0 ? { color: 'var(--brand-text)' } : undefined}
@@ -308,12 +310,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
       </section>
 
       {/* Atalhos Operacionais (Touch-friendly Android + Desktop) */}
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
         {currentPermissions.operarPdv && (
           <button
             type="button"
             onClick={() => onNavigate('sales')}
-            className="min-h-[56px] p-4 rounded-xl flex items-center gap-3 text-left transition-opacity hover:opacity-90"
+            className="min-h-[56px] p-3 sm:p-4 rounded-xl flex items-center gap-2 sm:gap-3 text-left transition-opacity hover:opacity-90"
             style={{
               backgroundColor: 'var(--brand-primary)',
               color: 'var(--brand-on-primary)',
@@ -330,7 +332,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
         <button
           type="button"
           onClick={() => onNavigate('products')}
-          className="min-h-[56px] p-4 rounded-xl bg-white hover:bg-slate-50 border flex items-center gap-3 text-left transition-colors"
+          className="min-h-[56px] p-3 sm:p-4 rounded-xl bg-white hover:bg-slate-50 border flex items-center gap-2 sm:gap-3 text-left transition-colors"
           style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-text)' }}
         >
           <PackagePlus className="w-5 h-5 shrink-0" style={{ color: 'var(--brand-primary)' }} />
@@ -345,7 +347,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
         <button
           type="button"
           onClick={() => onNavigate('finance')}
-          className="min-h-[56px] p-4 rounded-xl bg-white hover:bg-slate-50 border flex items-center gap-3 text-left transition-colors"
+          className="min-h-[56px] p-3 sm:p-4 rounded-xl bg-white hover:bg-slate-50 border flex items-center gap-2 sm:gap-3 text-left transition-colors"
           style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-text)' }}
         >
           <Wallet className="w-5 h-5 shrink-0" style={{ color: 'var(--brand-primary)' }} />
@@ -361,7 +363,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
           <button
             type="button"
             onClick={() => onNavigate('reports')}
-            className="min-h-[56px] p-4 rounded-xl bg-white hover:bg-slate-50 border flex items-center gap-3 text-left transition-colors"
+            className="min-h-[56px] p-3 sm:p-4 rounded-xl bg-white hover:bg-slate-50 border flex items-center gap-2 sm:gap-3 text-left transition-colors"
             style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-text)' }}
           >
             <BarChart3 className="w-5 h-5 shrink-0" style={{ color: 'var(--brand-primary)' }} />
@@ -384,7 +386,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
           <div
             className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
               activeCashSession
-                ? 'bg-emerald-50 text-emerald-700'
+                ? 'bg-[#F4B6C8]/45 border border-[#F4B6C8] text-[#6D1739]'
                 : 'bg-slate-100 text-slate-600'
             }`}
           >
@@ -408,7 +410,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
         <button
           type="button"
           onClick={() => onNavigate('cash_register')}
-          className="min-h-[40px] px-4 rounded-lg border text-xs font-semibold inline-flex items-center gap-2 shrink-0 hover:bg-slate-50"
+          className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-4 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-2 shrink-0 hover:bg-slate-50"
           style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-text)' }}
         >
           <Calculator className="w-4 h-4" style={{ color: 'var(--brand-primary)' }} />
@@ -541,75 +543,113 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr
-                  className="border-b text-xs font-semibold"
-                  style={{
-                    backgroundColor: 'var(--brand-bg)',
-                    borderColor: 'var(--brand-border)',
-                    color: 'var(--brand-muted)',
-                  }}
-                >
-                  <th className="py-3 px-4">Cupom</th>
-                  <th className="py-3 px-4">Data / Hora</th>
-                  <th className="py-3 px-4">Pagamento</th>
-                  <th className="py-3 px-4 text-right">Itens</th>
-                  <th className="py-3 px-4 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {companySales.slice(0, 5).map((sale) => (
-                  <tr key={sale.id} className="hover:bg-slate-50/80">
-                    <td
-                      className="py-3 px-4 font-mono font-semibold tabular-nums"
-                      style={{ color: 'var(--brand-text)' }}
-                    >
-                      #{sale.numero}
-                      {sale.status === 'CANCELADA' && (
-                        <span className="ml-2 text-xs font-sans font-medium text-rose-600">
-                          Cancelada
-                        </span>
-                      )}
-                    </td>
-                    <td
-                      className="py-3 px-4 font-mono text-xs tabular-nums"
-                      style={{ color: 'var(--brand-muted)' }}
-                    >
-                      {formatDateTime(sale.createdAt)}
-                    </td>
-                    <td className="py-3 px-4">{sale.formaPagamento}</td>
-                    <td
-                      className="py-3 px-4 text-right font-mono tabular-nums"
-                      style={{ color: 'var(--brand-muted)' }}
-                    >
-                      {sale.itens.length} {sale.itens.length === 1 ? 'item' : 'itens'}
-                    </td>
-                    <td
-                      className="py-3 px-4 text-right font-mono font-bold tabular-nums"
-                      style={{ color: 'var(--brand-text)' }}
-                    >
-                      {formatCurrency(sale.total)}
-                    </td>
+          <>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr
+                    className="border-b text-xs font-semibold"
+                    style={{
+                      backgroundColor: 'var(--brand-bg)',
+                      borderColor: 'var(--brand-border)',
+                      color: 'var(--brand-muted)',
+                    }}
+                  >
+                    <th className="py-3 px-4">Cupom</th>
+                    <th className="py-3 px-4">Data / Hora</th>
+                    <th className="py-3 px-4">Pagamento</th>
+                    <th className="py-3 px-4 text-right">Itens</th>
+                    <th className="py-3 px-4 text-right">Total</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {companySales.slice(0, 5).map((sale) => (
+                    <tr key={sale.id} className="hover:bg-slate-50/80">
+                      <td
+                        className="py-3 px-4 font-mono font-semibold tabular-nums"
+                        style={{ color: 'var(--brand-text)' }}
+                      >
+                        #{sale.numero}
+                        {sale.status === 'CANCELADA' && (
+                          <span className="ml-2 text-xs font-sans font-medium text-rose-600">
+                            Cancelada
+                          </span>
+                        )}
+                      </td>
+                      <td
+                        className="py-3 px-4 font-mono text-xs tabular-nums"
+                        style={{ color: 'var(--brand-muted)' }}
+                      >
+                        {formatDateTime(sale.createdAt)}
+                      </td>
+                      <td className="py-3 px-4">{sale.formaPagamento}</td>
+                      <td
+                        className="py-3 px-4 text-right font-mono tabular-nums"
+                        style={{ color: 'var(--brand-muted)' }}
+                      >
+                        {sale.itens.length} {sale.itens.length === 1 ? 'item' : 'itens'}
+                      </td>
+                      <td
+                        className="py-3 px-4 text-right font-mono font-bold tabular-nums"
+                        style={{ color: 'var(--brand-text)' }}
+                      >
+                        {formatCurrency(sale.total)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="md:hidden divide-y divide-slate-100">
+              {companySales.slice(0, 5).map((sale) => (
+                <div key={sale.id} className="p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span
+                        className="font-mono text-sm font-bold tabular-nums"
+                        style={{ color: 'var(--brand-text)' }}
+                      >
+                        #{sale.numero}
+                      </span>
+                      {sale.status === 'CANCELADA' && (
+                        <span className="text-[11px] font-medium text-rose-600">Cancelada</span>
+                      )}
+                      <span className="text-xs font-medium text-slate-600">
+                        · {sale.formaPagamento}
+                      </span>
+                    </div>
+                    <p
+                      className="text-[11px] font-mono tabular-nums mt-0.5 truncate"
+                      style={{ color: 'var(--brand-muted)' }}
+                    >
+                      {formatDateTime(sale.createdAt)} · {sale.itens.length}{' '}
+                      {sale.itens.length === 1 ? 'item' : 'itens'}
+                    </p>
+                  </div>
+                  <span
+                    className="font-mono text-sm font-bold tabular-nums shrink-0"
+                    style={{ color: 'var(--brand-text)' }}
+                  >
+                    {formatCurrency(sale.total)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </section>
 
       {/* Rodapé informativo discreto de empresa */}
-      <div className="flex items-center justify-between text-xs pt-1" style={{ color: 'var(--brand-muted)' }}>
-        <span className="flex items-center gap-1.5">
-          <Building2 className="w-3.5 h-3.5" style={{ color: 'var(--brand-primary)' }} />
-          <span>{activeCompany.razaoSocial}</span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs pt-1" style={{ color: 'var(--brand-muted)' }}>
+        <span className="flex items-center gap-1.5 min-w-0">
+          <Building2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--brand-primary)' }} />
+          <span className="truncate">{activeCompany.razaoSocial}</span>
         </span>
         <button
           type="button"
           onClick={() => onNavigate('companies')}
-          className="hover:underline font-medium"
+          className="hover:underline font-medium text-left sm:text-right min-h-[36px] flex items-center"
           style={{ color: 'var(--brand-text)' }}
         >
           Gerenciar e personalizar empresas

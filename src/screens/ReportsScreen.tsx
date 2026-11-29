@@ -115,25 +115,25 @@ export const ReportsScreen: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={handleExportCSV}
-            className="min-h-[44px] px-3.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-95"
+            className="flex-1 sm:flex-none min-h-[44px] px-3.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap transition-opacity hover:opacity-95"
             style={{
               backgroundColor: 'var(--brand-primary)',
               color: 'var(--brand-on-primary)',
             }}
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4 shrink-0" />
             <span>Exportar CSV</span>
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="min-h-[44px] px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[var(--brand-text)] text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap"
+            className="flex-1 sm:flex-none min-h-[44px] px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[var(--brand-text)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
           >
-            <Printer className="w-4 h-4 text-[var(--brand-text)]" />
+            <Printer className="w-4 h-4 text-[var(--brand-text)] shrink-0" />
             <span>Imprimir</span>
           </button>
         </div>
@@ -185,7 +185,7 @@ export const ReportsScreen: React.FC = () => {
             <p className="text-xs text-slate-500">Lucro Bruto</p>
             <p
               className={`font-mono text-lg font-bold mt-1 tabular-nums ${
-                reportData.lucroBruto >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                reportData.lucroBruto >= 0 ? 'text-[#8B1E47]' : 'text-rose-700'
               }`}
             >
               {formatCurrency(reportData.lucroBruto)}
@@ -237,7 +237,7 @@ export const ReportsScreen: React.FC = () => {
                     : 0;
                 return (
                   <div key={info.method} className="space-y-1.5">
-                    <div className="flex justify-between text-sm">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
                       <span className="font-medium text-[var(--brand-text)]">
                         {info.method}{' '}
                         <span className="text-xs text-slate-500">({info.count} vendas)</span>
@@ -272,16 +272,16 @@ export const ReportsScreen: React.FC = () => {
           ) : (
             <div className="divide-y divide-slate-100">
               {reportData.expensesByCategory.map((row) => (
-                <div key={row.categoria} className="py-2.5 flex items-center justify-between text-sm">
-                  <div>
-                    <span className="font-medium text-[var(--brand-text)]">{row.categoria}</span>
+                <div key={row.categoria} className="py-2.5 flex items-center justify-between gap-3 text-sm">
+                  <div className="min-w-0">
+                    <span className="font-medium text-[var(--brand-text)] block truncate">{row.categoria}</span>
                     {row.pendente > 0 && (
                       <span className="block text-[11px] text-amber-700 font-mono">
                         Pendente: {formatCurrency(row.pendente)}
                       </span>
                     )}
                   </div>
-                  <span className="font-mono font-bold text-rose-700 tabular-nums">
+                  <span className="font-mono font-bold text-rose-700 tabular-nums shrink-0">
                     {formatCurrency(row.total)}
                   </span>
                 </div>
@@ -385,7 +385,7 @@ export const ReportsScreen: React.FC = () => {
           </div>
 
           <div
-            className="text-xs flex items-center justify-between pt-3 border-t"
+            className="text-xs flex flex-wrap items-center justify-between gap-2 pt-3 border-t"
             style={{
               color: 'var(--brand-banner-muted)',
               borderTopColor: activeTheme.isLightTheme

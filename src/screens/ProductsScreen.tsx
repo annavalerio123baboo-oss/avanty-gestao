@@ -444,7 +444,7 @@ export const ProductsScreen: React.FC = () => {
       {/* Cabeçalho e Ações Principais */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
-          className="inline-flex p-1 rounded-lg border"
+          className="inline-flex p-1 rounded-lg border max-w-full overflow-x-auto"
           style={{
             backgroundColor: 'var(--brand-soft)',
             borderColor: 'var(--brand-border)',
@@ -453,7 +453,7 @@ export const ProductsScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('catalog')}
-            className={`min-h-[40px] px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+            className={`min-h-[40px] px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
               activeTab === 'catalog'
                 ? 'bg-white text-[var(--brand-text)] shadow-xs'
                 : 'text-[var(--brand-muted)] hover:text-[var(--brand-text)]'
@@ -464,7 +464,7 @@ export const ProductsScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('movements')}
-            className={`min-h-[40px] px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+            className={`min-h-[40px] px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
               activeTab === 'movements'
                 ? 'bg-white text-[var(--brand-text)] shadow-xs'
                 : 'text-[var(--brand-muted)] hover:text-[var(--brand-text)]'
@@ -474,31 +474,31 @@ export const ProductsScreen: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setScannerMode('search')}
-            className="min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-opacity hover:opacity-95 whitespace-nowrap border"
+            className="flex-1 sm:flex-none min-h-[44px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-opacity hover:opacity-95 whitespace-nowrap border"
             style={{
               backgroundColor: 'var(--brand-banner-bg)',
               color: 'var(--brand-banner-text)',
               borderColor: 'var(--brand-accent)',
             }}
           >
-            <Camera className="w-4 h-4" />
+            <Camera className="w-4 h-4 shrink-0" />
             <span>Ler Câmera EAN</span>
           </button>
           {canManageProducts && (
             <button
               type="button"
               onClick={() => openNewProductModal('EAN')}
-              className="min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-opacity hover:opacity-95 whitespace-nowrap"
+              className="flex-1 sm:flex-none min-h-[44px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-opacity hover:opacity-95 whitespace-nowrap"
               style={{
                 backgroundColor: 'var(--brand-primary)',
                 color: 'var(--brand-on-primary)',
               }}
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>Cadastrar Produto</span>
             </button>
           )}
@@ -756,7 +756,7 @@ export const ProductsScreen: React.FC = () => {
                                 ? 'text-rose-700'
                                 : isLow
                                 ? 'text-amber-700'
-                                : 'text-emerald-700'
+                                : 'text-[#8B1E47]'
                             }`}
                           >
                             {formatQuantity(p.estoqueAtual, p.unidade)} {p.unidade}
@@ -801,7 +801,7 @@ export const ProductsScreen: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleReactivateProduct(p)}
-                                  className="min-h-[36px] px-3 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 flex items-center gap-1"
+                                  className="min-h-[36px] px-3 rounded-lg border border-[#E493AB] bg-[#F4B6C8]/45 text-xs font-semibold text-[#5C132E] hover:bg-[#F4B6C8]/75 flex items-center gap-1"
                                 >
                                   <RotateCcw className="w-3.5 h-3.5" />
                                   <span>Reativar</span>
@@ -852,7 +852,7 @@ export const ProductsScreen: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div>
                         <span
                           className={`font-mono font-bold tabular-nums block ${
@@ -860,7 +860,7 @@ export const ProductsScreen: React.FC = () => {
                               ? 'text-rose-700'
                               : isLow
                               ? 'text-amber-700'
-                              : 'text-emerald-700'
+                              : 'text-[#8B1E47]'
                           }`}
                         >
                           Estoque: {formatQuantity(p.estoqueAtual, p.unidade)} {p.unidade}
@@ -878,7 +878,7 @@ export const ProductsScreen: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => openStockModal(p)}
-                                className="min-h-[40px] px-3 rounded-lg font-semibold border"
+                                className="min-h-[44px] px-3 rounded-lg font-semibold border"
                                 style={{
                                   backgroundColor: 'var(--brand-banner-bg)',
                                   color: 'var(--brand-banner-text)',
@@ -890,7 +890,7 @@ export const ProductsScreen: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => openEditProductModal(p)}
-                                className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-300 flex items-center justify-center text-slate-700"
+                                className="min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 flex items-center justify-center text-slate-700"
                                 aria-label="Editar"
                               >
                                 <Edit3 className="w-4 h-4" />
@@ -898,7 +898,7 @@ export const ProductsScreen: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setDeleteTarget(p)}
-                                className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-300 flex items-center justify-center text-rose-600"
+                                className="min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 flex items-center justify-center text-rose-600"
                                 aria-label="Inativar"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -908,7 +908,7 @@ export const ProductsScreen: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleReactivateProduct(p)}
-                              className="min-h-[40px] px-3 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-800 flex items-center gap-1.5"
+                              className="min-h-[44px] px-3 rounded-lg border border-[#E493AB] bg-[#F4B6C8]/45 hover:bg-[#F4B6C8]/75 text-xs font-semibold text-[#5C132E] flex items-center gap-1.5"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                               <span>Reativar</span>
@@ -956,7 +956,7 @@ export const ProductsScreen: React.FC = () => {
       ) : (
         /* Aba Histórico de Movimentações de Estoque */
         <div className="bg-white border border-[var(--brand-border)] rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr
@@ -985,7 +985,7 @@ export const ProductsScreen: React.FC = () => {
                       <span
                         className={`text-xs font-bold ${
                           mov.tipo === 'ENTRADA'
-                            ? 'text-emerald-700'
+                            ? 'inline-block px-2 py-0.5 rounded bg-[#F4B6C8]/40 border border-[#F4B6C8] text-[#5C132E]'
                             : mov.tipo === 'SAIDA'
                             ? 'text-rose-700'
                             : 'text-[var(--brand-text)]'
@@ -1016,6 +1016,52 @@ export const ProductsScreen: React.FC = () => {
                 )}
               </tbody>
             </table>
+          </div>
+
+          <div className="md:hidden divide-y divide-slate-200">
+            {companyMovements.map((mov) => (
+              <div key={mov.id} className="p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[var(--brand-text)] truncate">
+                      {mov.productName}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-400">
+                      {mov.codigoBarras} · {formatDateTime(mov.createdAt)}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-[11px] font-bold shrink-0 ${
+                      mov.tipo === 'ENTRADA'
+                        ? 'px-2 py-0.5 rounded bg-[#F4B6C8]/40 border border-[#F4B6C8] text-[#5C132E]'
+                        : mov.tipo === 'SAIDA'
+                        ? 'text-rose-700'
+                        : 'text-[var(--brand-text)]'
+                    }`}
+                  >
+                    {mov.tipo}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-mono font-bold tabular-nums text-[var(--brand-text)]">
+                    Qtd: {mov.tipo === 'ENTRADA' ? '+' : mov.tipo === 'SAIDA' ? '-' : ''}
+                    {formatQuantity(mov.quantidade)}
+                  </span>
+                  <span className="font-mono text-slate-600 tabular-nums">
+                    Saldo: {formatQuantity(mov.estoqueAnterior)} →{' '}
+                    <strong className="text-[var(--brand-text)]">
+                      {formatQuantity(mov.estoquePosterior)}
+                    </strong>
+                  </span>
+                </div>
+                {mov.motivo && <p className="text-xs text-slate-600">{mov.motivo}</p>}
+              </div>
+            ))}
+            {companyMovements.length === 0 && (
+              <div className="p-8 text-center text-sm text-slate-500">
+                Nenhuma movimentação registrada ainda.
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1060,7 +1106,7 @@ export const ProductsScreen: React.FC = () => {
                 <span className="block text-xs font-semibold text-slate-600 mb-2">
                   Forma de Identificação do Produto
                 </span>
-                <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
                   <button
                     type="button"
                     onClick={() => handleMethodChange('EAN')}
@@ -1210,7 +1256,7 @@ export const ProductsScreen: React.FC = () => {
                           ? 'Deixe em branco para usar apenas o código AVT'
                           : 'Escaneie pela câmera ou digite o EAN-13'
                       }
-                      className={`flex-1 min-h-[44px] px-3 rounded-lg border font-mono text-sm focus:outline-none focus:ring-2 ${
+                      className={`flex-1 min-w-0 min-h-[44px] px-3 rounded-lg border font-mono text-sm focus:outline-none focus:ring-2 ${
                         duplicateEanProduct
                           ? 'border-rose-400 focus:ring-rose-500'
                           : 'border-slate-300 focus:ring-[var(--brand-primary)]'
@@ -1257,7 +1303,7 @@ export const ProductsScreen: React.FC = () => {
               )}
 
               {/* Categoria e Unidade de Medida */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-semibold text-slate-600">
@@ -1335,7 +1381,7 @@ export const ProductsScreen: React.FC = () => {
               </div>
 
               {/* Custo de Compra e Preço de Venda */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Custo de Compra (R$) *
@@ -1372,7 +1418,7 @@ export const ProductsScreen: React.FC = () => {
               </div>
 
               {/* Quantidade Inicial e Estoque Mínimo */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {!editingProduct ? (
                   <div>
                     <label className="block text-xs font-semibold text-slate-600 mb-1">

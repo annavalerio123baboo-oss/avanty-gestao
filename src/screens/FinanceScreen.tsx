@@ -496,38 +496,38 @@ export const FinanceScreen: React.FC = () => {
           </div>
 
           {canManageFinance && (
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => openNewModal('DESPESA', 'PAGO')}
-                className="min-h-[42px] px-3.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap border transition-opacity hover:opacity-95"
+                className="min-h-[44px] px-3.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap border transition-opacity hover:opacity-95"
                 style={{
                   backgroundColor: 'var(--brand-banner-bg)',
                   color: 'var(--brand-banner-text)',
                   borderColor: 'var(--brand-accent)',
                 }}
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 shrink-0" />
                 <span>Nova Despesa</span>
               </button>
               <button
                 type="button"
                 onClick={() => openNewModal('DESPESA', 'PENDENTE')}
-                className="min-h-[42px] px-3.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap border border-slate-300 bg-white text-[var(--brand-text)] hover:bg-slate-50"
+                className="min-h-[44px] px-3.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap border border-slate-300 bg-white text-[var(--brand-text)] hover:bg-slate-50"
               >
-                <Clock className="w-4 h-4 text-amber-600" />
+                <Clock className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>Conta a Pagar</span>
               </button>
               <button
                 type="button"
                 onClick={() => openNewModal('RECEITA', 'PAGO')}
-                className="min-h-[42px] px-3.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap transition-opacity hover:opacity-95"
+                className="min-h-[44px] px-3.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-opacity hover:opacity-95"
                 style={{
                   backgroundColor: 'var(--brand-primary)',
                   color: 'var(--brand-on-primary)',
                 }}
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 shrink-0" />
                 <span>Nova Receita</span>
               </button>
             </div>
@@ -601,9 +601,11 @@ export const FinanceScreen: React.FC = () => {
             <div className="bg-white border border-[var(--brand-border)] rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between text-xs font-medium text-[var(--brand-muted)]">
                 <span>Entradas no Período</span>
-                <ArrowUpRight className="w-4 h-4 text-emerald-600" />
+                <span className="w-7 h-7 rounded-md bg-[#F4B6C8]/45 border border-[#F4B6C8] flex items-center justify-center text-[#6D1739] shrink-0">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
               </div>
-              <p className="font-mono text-2xl font-bold text-emerald-700 mt-2 tabular-nums">
+              <p className="font-mono text-2xl font-bold text-[#8B1E47] mt-2 tabular-nums">
                 {formatCurrency(cashFlowSummary.entradasPagas)}
               </p>
               <p className="text-[11px] text-[var(--brand-muted)] mt-1">
@@ -668,7 +670,7 @@ export const FinanceScreen: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <div className="overflow-x-auto">
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
                     <tr
@@ -692,7 +694,7 @@ export const FinanceScreen: React.FC = () => {
                           <td className="py-2.5 px-3 font-mono text-xs text-[var(--brand-text)] whitespace-nowrap">
                             {formatDate(row.dateISO)}
                           </td>
-                          <td className="py-2.5 px-3 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                          <td className="py-2.5 px-3 text-right font-mono font-semibold text-[#8B1E47] tabular-nums">
                             +{formatCurrency(row.entradas)}
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono font-semibold text-rose-700 tabular-nums">
@@ -707,7 +709,7 @@ export const FinanceScreen: React.FC = () => {
                           </td>
                           <td
                             className={`py-2.5 px-3 text-right font-mono font-bold tabular-nums ${
-                              row.saldoAcumulado >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                              row.saldoAcumulado >= 0 ? 'text-[#8B1E47]' : 'text-rose-700'
                             }`}
                           >
                             {formatCurrency(row.saldoAcumulado)}
@@ -716,6 +718,44 @@ export const FinanceScreen: React.FC = () => {
                       ))}
                   </tbody>
                 </table>
+              </div>
+
+              <div className="md:hidden divide-y divide-slate-100">
+                {cashFlowSummary.dailySeries
+                  .slice()
+                  .reverse()
+                  .slice(0, 10)
+                  .map((row) => (
+                    <div key={row.dateISO} className="py-3 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-bold text-[var(--brand-text)]">
+                          {formatDate(row.dateISO)}
+                        </span>
+                        <span
+                          className={`font-mono font-bold tabular-nums ${
+                            row.saldoAcumulado >= 0 ? 'text-[#8B1E47]' : 'text-rose-700'
+                          }`}
+                        >
+                          Acum.: {formatCurrency(row.saldoAcumulado)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono tabular-nums">
+                        <span className="text-[#8B1E47] font-semibold">
+                          +{formatCurrency(row.entradas)}
+                        </span>
+                        <span className="text-rose-700 font-semibold">
+                          -{formatCurrency(row.saidas)}
+                        </span>
+                        <span
+                          className={`font-bold ${
+                            row.saldoDia >= 0 ? 'text-[var(--brand-text)]' : 'text-rose-700'
+                          }`}
+                        >
+                          Dia: {formatCurrency(row.saldoDia)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
               </div>
             </section>
           )}
@@ -917,7 +957,9 @@ export const FinanceScreen: React.FC = () => {
                       <td className="py-3 px-4">
                         <span
                           className={`text-xs font-bold ${
-                            tx.status === 'PAGO' ? 'text-emerald-700' : 'text-amber-700'
+                            tx.status === 'PAGO'
+                              ? 'inline-block px-2 py-0.5 rounded bg-[#F4B6C8]/40 border border-[#F4B6C8] text-[#5C132E]'
+                              : 'text-amber-700'
                           }`}
                         >
                           {tx.status === 'PAGO'
@@ -929,7 +971,7 @@ export const FinanceScreen: React.FC = () => {
                       </td>
                       <td
                         className={`py-3 px-4 text-right font-mono font-bold tabular-nums whitespace-nowrap ${
-                          tx.tipo === 'RECEITA' ? 'text-emerald-700' : 'text-rose-700'
+                          tx.tipo === 'RECEITA' ? 'text-[#8B1E47]' : 'text-rose-700'
                         }`}
                       >
                         {tx.tipo === 'RECEITA' ? '+' : '-'} {formatCurrency(tx.valor)}
@@ -944,7 +986,7 @@ export const FinanceScreen: React.FC = () => {
                                   onClick={() => openSettleModal(tx)}
                                   className="min-h-[34px] px-2.5 rounded-lg border border-slate-200 text-xs font-semibold text-[var(--brand-text)] hover:border-[var(--brand-primary)] flex items-center gap-1"
                                 >
-                                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                  <Check className="w-3.5 h-3.5 text-[#9D2E58]" />
                                   <span>Baixar</span>
                                 </button>
                               ) : (
@@ -1020,17 +1062,19 @@ export const FinanceScreen: React.FC = () => {
                     </div>
                     <span
                       className={`font-mono text-sm font-bold tabular-nums shrink-0 ${
-                        tx.tipo === 'RECEITA' ? 'text-emerald-700' : 'text-rose-700'
+                        tx.tipo === 'RECEITA' ? 'text-[#8B1E47]' : 'text-rose-700'
                       }`}
                     >
                       {tx.tipo === 'RECEITA' ? '+' : '-'} {formatCurrency(tx.valor)}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`text-xs font-bold ${
-                        tx.status === 'PAGO' ? 'text-emerald-700' : 'text-amber-700'
+                        tx.status === 'PAGO'
+                          ? 'px-2 py-0.5 rounded bg-[#F4B6C8]/40 border border-[#F4B6C8] text-[#5C132E]'
+                          : 'text-amber-700'
                       }`}
                     >
                       {tx.status === 'PAGO'
@@ -1046,7 +1090,7 @@ export const FinanceScreen: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openSettleModal(tx)}
-                            className="min-h-[38px] px-3 rounded-lg border border-slate-300 text-xs font-semibold text-[var(--brand-text)]"
+                            className="min-h-[44px] px-3 rounded-lg border border-slate-300 text-xs font-semibold text-[var(--brand-text)]"
                           >
                             Confirmar Baixa
                           </button>
@@ -1054,7 +1098,7 @@ export const FinanceScreen: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleToggleStatus(tx.id)}
-                            className="min-h-[38px] px-3 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600"
+                            className="min-h-[44px] px-3 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600"
                           >
                             Reabrir
                           </button>
@@ -1062,7 +1106,7 @@ export const FinanceScreen: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditModal(tx)}
-                          className="min-h-[38px] min-w-[38px] rounded-lg border border-slate-300 flex items-center justify-center text-slate-600"
+                          className="min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 flex items-center justify-center text-slate-600"
                           aria-label="Editar"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -1070,7 +1114,7 @@ export const FinanceScreen: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteTransaction(tx.id)}
-                          className="min-h-[38px] min-w-[38px] rounded-lg border border-slate-300 flex items-center justify-center text-rose-600"
+                          className="min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 flex items-center justify-center text-rose-600"
                           aria-label="Excluir"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1142,12 +1186,14 @@ export const FinanceScreen: React.FC = () => {
             <div className="bg-white border border-[var(--brand-border)] rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between text-xs font-medium text-[var(--brand-muted)]">
                 <span>Total Pendente / Quitadas</span>
-                <Check className="w-4 h-4 text-emerald-600" />
+                <span className="w-7 h-7 rounded-md bg-[#F4B6C8]/45 border border-[#F4B6C8] flex items-center justify-center text-[#6D1739] shrink-0">
+                  <Check className="w-4 h-4" />
+                </span>
               </div>
               <p className="font-mono text-xl font-bold text-[var(--brand-text)] mt-2 tabular-nums">
                 {formatCurrency(payablesMetrics.totalPendente)}
               </p>
-              <p className="font-mono text-xs text-emerald-700 mt-1 tabular-nums">
+              <p className="font-mono text-xs text-[#8B1E47] font-semibold mt-1 tabular-nums">
                 Já pago: {formatCurrency(payablesMetrics.pagoTotal)}
               </p>
             </div>
@@ -1242,7 +1288,7 @@ export const FinanceScreen: React.FC = () => {
                       ? 'bg-amber-50 text-amber-800 border-amber-200'
                       : statusMeta.urgency === 'A_VENCER'
                         ? 'bg-slate-100 text-slate-700 border-slate-200'
-                        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                        : 'bg-[#F4B6C8]/45 text-[#5C132E] border-[#F4B6C8]';
 
                 return (
                   <div
@@ -1271,7 +1317,7 @@ export const FinanceScreen: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                    <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3 shrink-0">
                       <span className="font-mono text-base font-bold text-rose-700 tabular-nums">
                         {formatCurrency(tx.valor)}
                       </span>
@@ -1282,7 +1328,7 @@ export const FinanceScreen: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openSettleModal(tx)}
-                              className="min-h-[40px] px-3.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"
+                              className="min-h-[44px] px-3.5 rounded-lg text-xs font-semibold flex items-center gap-1.5"
                               style={{
                                 backgroundColor: 'var(--brand-primary)',
                                 color: 'var(--brand-on-primary)',
@@ -1295,7 +1341,7 @@ export const FinanceScreen: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleToggleStatus(tx.id)}
-                              className="min-h-[40px] px-3 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700"
+                              className="min-h-[44px] px-3 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700"
                             >
                               Marcar Pendente
                             </button>
@@ -1303,7 +1349,7 @@ export const FinanceScreen: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEditModal(tx)}
-                            className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-300 flex items-center justify-center text-slate-600"
+                            className="min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 flex items-center justify-center text-slate-600"
                             aria-label="Editar conta"
                           >
                             <Edit3 className="w-4 h-4" />
@@ -1311,7 +1357,7 @@ export const FinanceScreen: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleDeleteTransaction(tx.id)}
-                            className="min-h-[40px] min-w-[40px] rounded-lg border border-slate-300 flex items-center justify-center text-rose-600"
+                            className="min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 flex items-center justify-center text-rose-600"
                             aria-label="Excluir conta"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -1389,7 +1435,7 @@ export const FinanceScreen: React.FC = () => {
 
             <div className="bg-white border border-[var(--brand-border)] rounded-xl p-4">
               <p className="text-xs font-medium text-[var(--brand-muted)]">Outras Entradas</p>
-              <p className="font-mono text-xl font-bold text-emerald-700 mt-1.5 tabular-nums">
+              <p className="font-mono text-xl font-bold text-[#8B1E47] mt-1.5 tabular-nums">
                 {formatCurrency(dailyClosing.outrasEntradasPagas)}
               </p>
               <p className="text-[11px] text-[var(--brand-muted)] mt-1">
@@ -1399,7 +1445,7 @@ export const FinanceScreen: React.FC = () => {
 
             <div className="bg-white border border-[var(--brand-border)] rounded-xl p-4">
               <p className="text-xs font-medium text-[var(--brand-muted)]">Total de Entradas</p>
-              <p className="font-mono text-xl font-bold text-emerald-700 mt-1.5 tabular-nums">
+              <p className="font-mono text-xl font-bold text-[#8B1E47] mt-1.5 tabular-nums">
                 {formatCurrency(dailyClosing.totalEntradas)}
               </p>
               <p className="text-[11px] text-[var(--brand-muted)] mt-1">
@@ -1458,7 +1504,7 @@ export const FinanceScreen: React.FC = () => {
                       </p>
                     </div>
                     <div className="text-right font-mono tabular-nums">
-                      <p className="font-bold text-emerald-700">
+                      <p className="font-bold text-[#8B1E47]">
                         +{formatCurrency(row.entradas)}
                       </p>
                       <p className="text-xs text-[var(--brand-muted)]">
@@ -1574,7 +1620,7 @@ export const FinanceScreen: React.FC = () => {
                     </div>
                     <span
                       className={`font-mono font-bold tabular-nums shrink-0 ${
-                        mov.tipo === 'RECEITA' ? 'text-emerald-700' : 'text-rose-700'
+                        mov.tipo === 'RECEITA' ? 'text-[#8B1E47]' : 'text-rose-700'
                       }`}
                     >
                       {mov.tipo === 'RECEITA' ? '+' : '-'} {formatCurrency(mov.valor)}
@@ -1653,7 +1699,7 @@ export const FinanceScreen: React.FC = () => {
               <p className="text-xs font-medium text-[var(--brand-muted)]">Lucro Bruto</p>
               <p
                 className={`font-mono text-2xl font-bold mt-2 tabular-nums ${
-                  monthlyReport.lucroBruto >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                  monthlyReport.lucroBruto >= 0 ? 'text-[#8B1E47]' : 'text-rose-700'
                 }`}
               >
                 {formatCurrency(monthlyReport.lucroBruto)}
@@ -1701,58 +1747,58 @@ export const FinanceScreen: React.FC = () => {
               </div>
 
               <div className="space-y-2.5 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-slate-600">Vendas PDV ({monthlyReport.salesCount})</span>
-                  <span className="font-mono font-semibold text-[var(--brand-text)] tabular-nums">
+                <div className="flex justify-between gap-3">
+                  <span className="text-slate-600 min-w-0">Vendas PDV ({monthlyReport.salesCount})</span>
+                  <span className="font-mono font-semibold text-[var(--brand-text)] tabular-nums shrink-0">
                     {formatCurrency(monthlyReport.faturamentoPdvVendas)}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-600">Outras Receitas / Lançamentos Manuais</span>
-                  <span className="font-mono font-semibold text-[var(--brand-text)] tabular-nums">
+                <div className="flex justify-between gap-3">
+                  <span className="text-slate-600 min-w-0">Outras Receitas / Lançamentos Manuais</span>
+                  <span className="font-mono font-semibold text-[var(--brand-text)] tabular-nums shrink-0">
                     {formatCurrency(
                       monthlyReport.receitasManuaisPdv + monthlyReport.outrasReceitas
                     )}
                   </span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-slate-100 font-bold">
-                  <span className="text-[var(--brand-text)]">(=) Faturamento Bruto Total</span>
-                  <span className="font-mono text-[var(--brand-text)] tabular-nums">
+                <div className="flex justify-between gap-3 pt-2 border-t border-slate-100 font-bold">
+                  <span className="text-[var(--brand-text)] min-w-0">(=) Faturamento Bruto Total</span>
+                  <span className="font-mono text-[var(--brand-text)] tabular-nums shrink-0">
                     {formatCurrency(monthlyReport.faturamentoTotal)}
                   </span>
                 </div>
 
-                <div className="flex justify-between text-slate-600">
-                  <span>(-) Custo das Mercadorias Vendidas (CMV)</span>
-                  <span className="font-mono font-semibold text-rose-700 tabular-nums">
+                <div className="flex justify-between gap-3 text-slate-600">
+                  <span className="min-w-0">(-) Custo das Mercadorias Vendidas (CMV)</span>
+                  <span className="font-mono font-semibold text-rose-700 tabular-nums shrink-0">
                     - {formatCurrency(monthlyReport.cmvVendas)}
                   </span>
                 </div>
 
-                <div className="flex justify-between pt-2 border-t border-slate-100 font-bold">
-                  <span className="text-emerald-700">(=) Lucro Bruto Estimado</span>
-                  <span className="font-mono text-emerald-700 tabular-nums">
+                <div className="flex justify-between gap-3 pt-2 border-t border-slate-100 font-bold">
+                  <span className="text-[#8B1E47] min-w-0">(=) Lucro Bruto Estimado</span>
+                  <span className="font-mono text-[#8B1E47] tabular-nums shrink-0">
                     {formatCurrency(monthlyReport.lucroBruto)}
                   </span>
                 </div>
 
-                <div className="flex justify-between text-slate-600">
-                  <span>(-) Despesas Operacionais (Pagas + Pendentes)</span>
-                  <span className="font-mono font-semibold text-rose-700 tabular-nums">
+                <div className="flex justify-between gap-3 text-slate-600">
+                  <span className="min-w-0">(-) Despesas Operacionais (Pagas + Pendentes)</span>
+                  <span className="font-mono font-semibold text-rose-700 tabular-nums shrink-0">
                     - {formatCurrency(monthlyReport.despesasOperacionaisTotal)}
                   </span>
                 </div>
 
                 <div
-                  className="flex justify-between p-3 rounded-lg border font-bold"
+                  className="flex justify-between gap-3 p-3 rounded-lg border font-bold"
                   style={{
                     backgroundColor: 'var(--brand-soft)',
                     borderColor: 'var(--brand-border)',
                   }}
                 >
-                  <span className="text-[var(--brand-text)]">(=) Lucro Líquido Estimado</span>
+                  <span className="text-[var(--brand-text)] min-w-0">(=) Lucro Líquido Estimado</span>
                   <span
-                    className={`font-mono tabular-nums ${
+                    className={`font-mono tabular-nums shrink-0 ${
                       monthlyReport.lucroLiquidoEstimado >= 0
                         ? 'text-[var(--brand-text)]'
                         : 'text-rose-700'
@@ -1763,15 +1809,15 @@ export const FinanceScreen: React.FC = () => {
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 space-y-1 text-xs text-[var(--brand-muted)]">
-                  <div className="flex justify-between">
-                    <span>Compras / Fornecedores no mês (reposição)</span>
-                    <span className="font-mono font-semibold text-[var(--brand-text)]">
+                  <div className="flex justify-between gap-3">
+                    <span className="min-w-0">Compras / Fornecedores no mês (reposição)</span>
+                    <span className="font-mono font-semibold text-[var(--brand-text)] shrink-0">
                       {formatCurrency(monthlyReport.fornecedoresTotal)}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>Saldo de Caixa Realizado (Entradas Pagas - Saídas Pagas)</span>
-                    <span className="font-mono font-semibold text-[var(--brand-text)]">
+                  <div className="flex justify-between gap-3">
+                    <span className="min-w-0">Saldo de Caixa Realizado (Entradas Pagas - Saídas Pagas)</span>
+                    <span className="font-mono font-semibold text-[var(--brand-text)] shrink-0">
                       {formatCurrency(monthlyReport.saldoCaixaPeriodo)}
                     </span>
                   </div>
@@ -1946,7 +1992,7 @@ export const FinanceScreen: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Valor (R$) *
@@ -1976,7 +2022,7 @@ export const FinanceScreen: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Categoria
@@ -2015,7 +2061,7 @@ export const FinanceScreen: React.FC = () => {
               </div>
 
               {formStatus === 'PAGO' && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-slate-600 mb-1">
                       Forma de Pagamento
@@ -2092,9 +2138,9 @@ export const FinanceScreen: React.FC = () => {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl">
+          <div className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-xl border border-[var(--brand-border)] overflow-hidden shadow-xl max-h-[92dvh] flex flex-col">
             <div
-              className="px-5 py-4 flex items-center justify-between border-b-2"
+              className="px-5 py-4 flex items-center justify-between border-b-2 shrink-0"
               style={{
                 backgroundColor: 'var(--brand-banner-bg)',
                 color: 'var(--brand-banner-text)',
@@ -2115,7 +2161,7 @@ export const FinanceScreen: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleConfirmSettle} className="p-5 space-y-4">
+            <form onSubmit={handleConfirmSettle} className="p-5 space-y-4 overflow-y-auto">
               {settleError && (
                 <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800">
                   {settleError}
@@ -2131,7 +2177,7 @@ export const FinanceScreen: React.FC = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
                     Forma de Pagamento

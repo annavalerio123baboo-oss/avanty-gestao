@@ -975,28 +975,28 @@ export const CompaniesScreen: React.FC = () => {
                   ))}
                 </div>
 
-                <div className="pt-2 grid grid-cols-2 gap-2 text-xs text-slate-600">
-                  <div>
+                <div className="pt-2 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 text-xs text-slate-600">
+                  <div className="min-w-0">
                     <span className="text-slate-400 block">CNPJ</span>
-                    <span className="font-mono font-medium text-[var(--brand-text)] tabular-nums">
+                    <span className="font-mono font-medium text-[var(--brand-text)] tabular-nums break-words">
                       {comp.cnpj}
                     </span>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-slate-400 block">Telefone</span>
-                    <span className="font-mono font-medium text-[var(--brand-text)] tabular-nums">
+                    <span className="font-mono font-medium text-[var(--brand-text)] tabular-nums break-words">
                       {comp.telefone || '—'}
                     </span>
                   </div>
-                  <div className="col-span-2">
+                  <div className="min-[380px]:col-span-2 min-w-0">
                     <span className="text-slate-400 block">Endereço</span>
-                    <span className="text-[var(--brand-text)]">
+                    <span className="text-[var(--brand-text)] break-words">
                       {comp.endereco || '—'} · {comp.cidadeUf || '—'}
                     </span>
                   </div>
-                  <div className="col-span-2">
+                  <div className="min-[380px]:col-span-2 min-w-0">
                     <span className="text-slate-400 block">Responsável</span>
-                    <span className="text-[var(--brand-text)]">{comp.responsavel || '—'}</span>
+                    <span className="text-[var(--brand-text)] break-words">{comp.responsavel || '—'}</span>
                   </div>
                 </div>
               </div>
@@ -1272,7 +1272,7 @@ export const CompaniesScreen: React.FC = () => {
                     onClick={() => handleApplyPreset('cantinho_tia_fe')}
                     className={`min-h-[40px] px-3 rounded-lg border text-xs font-semibold flex items-center gap-2 transition-colors ${
                       brandPresetId === 'cantinho_tia_fe'
-                        ? 'ring-2 ring-[#78A982]'
+                        ? 'ring-2 ring-[#E287A3]'
                         : 'hover:bg-slate-50'
                     }`}
                     style={{
@@ -1513,7 +1513,7 @@ export const CompaniesScreen: React.FC = () => {
               className={`p-3 rounded-lg border text-xs font-medium ${
                 selfCredFeedback.type === 'error'
                   ? 'bg-rose-50 border-rose-200 text-rose-800'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-[#F4B6C8]/30 border-[#F4B6C8] text-[#5C132E]'
               }`}
             >
               {selfCredFeedback.text}
@@ -1611,7 +1611,7 @@ export const CompaniesScreen: React.FC = () => {
                 className={`p-3 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 ${
                   teamFeedback.type === 'error'
                     ? 'bg-rose-50 border-rose-200 text-rose-800'
-                    : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-[#F4B6C8]/30 border-[#F4B6C8] text-[#5C132E]'
                 }`}
               >
                 <span>{teamFeedback.text}</span>
@@ -1793,12 +1793,12 @@ export const CompaniesScreen: React.FC = () => {
                             </span>
                           )}
                           {isSelf && (
-                            <span className="text-[11px] font-semibold text-emerald-700">
+                            <span className="text-[11px] font-semibold text-[#8B1E47]">
                               (Sessão Atual)
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-500 font-mono mt-0.5">{account.email}</p>
+                        <p className="text-xs text-slate-500 font-mono mt-0.5 break-all">{account.email}</p>
                       </div>
 
                       {!isOwnerMember && !isSelf && (
@@ -1812,7 +1812,7 @@ export const CompaniesScreen: React.FC = () => {
                                 e.target.value as 'GERENTE' | 'OPERADOR_CAIXA'
                               )
                             }
-                            className="min-h-[36px] px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[var(--brand-text)]"
+                            className="min-h-[40px] px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[var(--brand-text)]"
                           >
                             <option value="OPERADOR_CAIXA">Funcionário</option>
                             <option value="GERENTE">Gerente</option>
@@ -1829,7 +1829,7 @@ export const CompaniesScreen: React.FC = () => {
                                 setResetTargetPin('');
                               }
                             }}
-                            className="min-h-[36px] px-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-[var(--brand-text)] hover:bg-slate-50 flex items-center gap-1"
+                            className="min-h-[40px] px-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-[var(--brand-text)] hover:bg-slate-50 flex items-center gap-1"
                           >
                             <KeyRound className="w-3.5 h-3.5" />
                             <span>Redefinir Senha/PIN</span>
@@ -1838,10 +1838,10 @@ export const CompaniesScreen: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleToggleMemberActive(account.id, !membership.ativo)}
-                            className={`min-h-[36px] px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1 ${
+                            className={`min-h-[40px] px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1 ${
                               membership.ativo
                                 ? 'border-amber-300 text-amber-800 hover:bg-amber-50'
-                                : 'border-emerald-300 text-emerald-800 hover:bg-emerald-50'
+                                : 'border-[#E493AB] bg-[#F4B6C8]/35 text-[#5C132E] hover:bg-[#F4B6C8]/75'
                             }`}
                           >
                             {membership.ativo ? (
@@ -1861,23 +1861,23 @@ export const CompaniesScreen: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setConfirmRemoveUserId(account.id)}
-                              className="min-h-[36px] px-2.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                              className="min-h-[40px] px-2.5 rounded-lg border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-50"
                             >
                               Remover
                             </button>
                           ) : (
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => handleConfirmRemoveMember(account.id)}
-                                className="min-h-[36px] px-2.5 rounded-lg bg-rose-600 text-white text-xs font-semibold"
+                                className="min-h-[40px] px-3 rounded-lg bg-rose-600 text-white text-xs font-semibold"
                               >
                                 Confirmar
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmRemoveUserId(null)}
-                                className="min-h-[36px] px-2 rounded-lg border border-slate-300 text-xs text-slate-600"
+                                className="min-h-[40px] px-2.5 rounded-lg border border-slate-300 text-xs text-slate-600"
                               >
                                 Cancelar
                               </button>
@@ -1904,11 +1904,11 @@ export const CompaniesScreen: React.FC = () => {
                               type="button"
                               disabled={lockedManagerCash}
                               onClick={() => handleToggleMemberPermission(account.id, key, enabled)}
-                              className={`min-h-[32px] px-2.5 rounded-lg border text-xs font-semibold transition-colors ${
+                              className={`min-h-[38px] px-3 rounded-lg border text-xs font-semibold transition-colors ${
                                 lockedManagerCash
-                                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800 cursor-not-allowed'
+                                  ? 'bg-[#F4B6C8]/35 border-[#F4B6C8] text-[#5C132E] cursor-not-allowed'
                                   : enabled
-                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                                    ? 'bg-[#F4B6C8]/40 border-[#E493AB] text-[#5C132E] hover:bg-[#F4B6C8]/75'
                                     : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
                               }`}
                             >
@@ -2046,7 +2046,7 @@ export const CompaniesScreen: React.FC = () => {
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
                     Token do Convite (copie agora — apenas o hash SHA-256 fica salvo):
                   </p>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <code className="font-mono text-xs sm:text-sm font-bold break-all">
                       {generatedInviteToken}
                     </code>
@@ -2056,7 +2056,7 @@ export const CompaniesScreen: React.FC = () => {
                         navigator.clipboard?.writeText(generatedInviteToken);
                         setInviteTokenCopied(true);
                       }}
-                      className="px-2.5 py-1.5 rounded bg-amber-500 text-slate-950 text-xs font-bold flex items-center gap-1 shrink-0"
+                      className="min-h-[40px] px-3 py-1.5 rounded bg-amber-500 text-slate-950 text-xs font-bold flex items-center justify-center gap-1 shrink-0"
                     >
                       <Copy className="w-3.5 h-3.5" />
                       <span>{inviteTokenCopied ? 'Copiado' : 'Copiar'}</span>
@@ -2093,7 +2093,7 @@ export const CompaniesScreen: React.FC = () => {
                               });
                             }
                           }}
-                          className="px-2.5 py-1 rounded border border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold"
+                          className="min-h-[36px] px-3 py-1 rounded border border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold"
                         >
                           Revogar
                         </button>
@@ -2127,7 +2127,7 @@ export const CompaniesScreen: React.FC = () => {
               className={`p-3 rounded-lg border text-xs font-medium ${
                 securityFeedback.type === 'error'
                   ? 'bg-rose-50 border-rose-200 text-rose-800'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-[#F4B6C8]/30 border-[#F4B6C8] text-[#5C132E]'
               }`}
             >
               {securityFeedback.text}
@@ -2178,8 +2178,8 @@ export const CompaniesScreen: React.FC = () => {
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
                     Guarde em local seguro (uso único):
                   </p>
-                  <div className="flex items-center justify-between gap-2">
-                    <code className="font-mono text-sm font-bold tracking-wider break-all">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <code className="font-mono text-xs sm:text-sm font-bold tracking-wider break-all">
                       {newGeneratedRecoveryKey}
                     </code>
                     <button
@@ -2188,7 +2188,7 @@ export const CompaniesScreen: React.FC = () => {
                         navigator.clipboard?.writeText(newGeneratedRecoveryKey);
                         setRecoveryKeyCopied(true);
                       }}
-                      className="px-2.5 py-1.5 rounded bg-amber-500 text-slate-950 text-xs font-bold flex items-center gap-1 shrink-0"
+                      className="min-h-[40px] px-3 py-1.5 rounded bg-amber-500 text-slate-950 text-xs font-bold flex items-center justify-center gap-1 shrink-0"
                     >
                       <Copy className="w-3.5 h-3.5" />
                       <span>{recoveryKeyCopied ? 'Copiada' : 'Copiar'}</span>
@@ -2435,7 +2435,7 @@ export const CompaniesScreen: React.FC = () => {
             style={{ backgroundColor: 'var(--brand-bg)' }}
           >
             <span className="text-slate-500 block">Tema Ativo na Plataforma</span>
-            <span className="font-mono font-bold text-emerald-700 truncate block">
+            <span className="font-mono font-bold text-[#8B1E47] truncate block">
               {activeTheme.nomeComercial}
             </span>
             <span className="block text-[11px] text-slate-500 mt-0.5 truncate">
@@ -2670,12 +2670,12 @@ export const CompaniesScreen: React.FC = () => {
       {/* Modal de Confirmação Dupla para Exclusão de Empresa */}
       {deleteCompanyTarget && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white rounded-xl border border-rose-200 overflow-hidden shadow-xl">
-            <div className="px-5 py-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-2">
+          <div className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-xl border border-rose-200 overflow-hidden shadow-xl max-h-[92dvh] flex flex-col">
+            <div className="px-5 py-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 text-rose-900">
                 <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
                 <h3 className="font-display text-base font-bold">
@@ -2685,14 +2685,14 @@ export const CompaniesScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDeleteCompanyTarget(null)}
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-rose-700 hover:bg-rose-100"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-rose-700 hover:bg-rose-100"
                 aria-label="Fechar"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleConfirmDeleteCompany} className="p-5 space-y-4">
+            <form onSubmit={handleConfirmDeleteCompany} className="p-5 space-y-4 overflow-y-auto pb-safe">
               <div className="text-sm text-slate-700 space-y-2">
                 <p>
                   Você está prestes a excluir{' '}
@@ -2711,7 +2711,7 @@ export const CompaniesScreen: React.FC = () => {
                     {db.transactions.filter((t) => t.companyId === deleteCompanyTarget.id).length}{' '}
                     lançamentos financeiros
                   </p>
-                  <p className="text-emerald-700 font-medium pt-0.5">
+                  <p className="text-[#8B1E47] font-medium pt-0.5">
                     Todas as demais empresas cadastradas permanecerão intactas.
                   </p>
                 </div>
