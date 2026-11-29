@@ -30,6 +30,8 @@ export const AuthGateScreen: React.FC = () => {
   const { expirationNotice, clearExpirationNotice, session } = useAuth();
   const {
     db,
+    persistenceError,
+    clearPersistenceError,
     registerFirstOwner,
     registerCompanyWithFirstOwner,
     loginWithPassword,
@@ -508,6 +510,29 @@ export const AuthGateScreen: React.FC = () => {
               type="button"
               onClick={clearExpirationNotice}
               className="text-xs font-semibold text-amber-300 underline shrink-0"
+            >
+              Fechar
+            </button>
+          </div>
+        )}
+
+        {/* Alerta de erro de leitura/gravação no armazenamento local */}
+        {persistenceError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-500/50 bg-rose-950/50 p-4 text-xs sm:text-sm text-rose-100 flex items-start justify-between gap-3"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-rose-300">Erro de Armazenamento Local</p>
+                <p className="mt-0.5 text-rose-100/90">{persistenceError}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={clearPersistenceError}
+              className="text-xs font-semibold text-rose-300 underline shrink-0"
             >
               Fechar
             </button>

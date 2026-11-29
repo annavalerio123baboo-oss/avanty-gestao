@@ -1,5 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { isPinShortcutAllowed, validateSessionLifecycle } from '../services/authService';
+import {
+  AUTH_SESSION_STORAGE_KEY,
+  isPinShortcutAllowed,
+  validateSessionLifecycle,
+} from '../services/authService';
 import {
   createGestaoRepository,
   DEFAULT_CATEGORY_NAMES,
@@ -26,6 +30,7 @@ import {
   Sale,
   StockMovement,
   StorageDriverMode,
+  SyncQueueItem,
   SyncStatus,
   UserAccount,
   UserRole,
@@ -298,10 +303,25 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const activeRepository = useMemo(() => createGestaoRepository('local'), []);
   const driverStatus = useMemo(() => getStorageDriverStatus(), []);
   const [initialLoad] = useState(() => activeRepository.loadSnapshot());
-  const [db, setDb] = useState<AppDatabaseSnapshot>(initialLoad.snapshot);
+  const [db, setDb] = useState<AppDatabaseSnapshot>(() => {
+    const snap = initialLoad.snapshot;
+    if (!authenticatedUserId) return snap;
+    const allowed = getAllowedCompanyIdsForUser(snap, authenticatedUserId);
+    if (allowed.length > 0 && !allowed.includes(snap.activeCompanyId)) {
+      return {
+        ...snap,
+        activeCompanyId: allowed[0],
+      };
+    }
+    return snap;
+  });
   const dbRef = useRef<AppDatabaseSnapshot>(db);
   const authUserIdRef = useRef<string | null>(authenticatedUserId);
   const sessionDescRef = useRef(sessionDescriptor);
+  const storageReadBlockedRef = useRef<boolean>(Boolean(initialLoad.readCorrupted));
+  const readCorruptionErrorRef = useRef<string | null>(
+    initialLoad.readCorrupted ? initialLoad.error || null : null
+  );
   const [persistenceError, setPersistenceError] = useState<string | null>(
     initialLoad.error || null
   );
@@ -326,9 +346,18 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   // Helper centralizado e atômico: grava primeiro no localStorage;
-  // se a gravação falhar, preserva o estado salvo anterior, exibe alerta visual e retorna erro.
+  // se a gravação falhar (ou leitura inicial acusou corrupção), preserva o estado salvo anterior,
+  // exibe alerta visual e retorna erro.
   const commitDb = useCallback(
     (updater: (prev: AppDatabaseSnapshot) => AppDatabaseSnapshot): MutationResult => {
+      if (storageReadBlockedRef.current) {
+        const errorMsg =
+          readCorruptionErrorRef.current ||
+          'Gravação bloqueada para preservar os dados existentes após falha ou corrupção na leitura do armazenamento local.';
+        setPersistenceError(errorMsg);
+        return { ok: false, error: errorMsg };
+      }
+
       const prev = dbRef.current;
       const next = updater(prev);
       if (next === prev) {
@@ -350,6 +379,15 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     },
     [activeRepository]
   );
+
+  const getActiveCompanyId = useCallback((): string => {
+    const snap = dbRef.current;
+    return (
+      snap.companies.find((c) => c.id === snap.activeCompanyId)?.id ||
+      snap.companies[0]?.id ||
+      ''
+    );
+  }, []);
 
   const persistDeniedAuditIfAny = useCallback(
     (audit?: IdentityAuditLog) => {
@@ -391,6 +429,26 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      const curr = sessionDescRef.current;
+      if (!curr) return;
+      const check = validateSessionLifecycle(curr, now);
+      if (!check.valid) {
+        const msg = check.message || 'Sessão encerrada automaticamente por segurança.';
+        commitDb((prev) =>
+          recordSessionExpiredInSnapshot(prev, curr.userId, prev.activeCompanyId, msg)
+        );
+        expireSession(msg);
+        return;
+      }
+      if (now - lastTouchAt >= 30_000) {
+        lastTouchAt = now;
+        touchSession();
+      }
+    };
+
     const intervalId = window.setInterval(() => {
       const curr = sessionDescRef.current;
       if (!curr) return;
@@ -405,28 +463,41 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }, 15_000);
 
     window.addEventListener('mousedown', handleActivity, { passive: true });
+    window.addEventListener('pointerdown', handleActivity, { passive: true });
     window.addEventListener('keydown', handleActivity, { passive: true });
     window.addEventListener('touchstart', handleActivity, { passive: true });
     window.addEventListener('scroll', handleActivity, { passive: true });
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
 
     return () => {
       window.clearInterval(intervalId);
       window.removeEventListener('mousedown', handleActivity);
+      window.removeEventListener('pointerdown', handleActivity);
       window.removeEventListener('keydown', handleActivity);
       window.removeEventListener('touchstart', handleActivity);
       window.removeEventListener('scroll', handleActivity);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
     };
   }, [commitDb, expireSession, sessionDescriptor?.sessionId, touchSession]);
 
   // Sincroniza entre abas do mesmo navegador caso o usuário abra mais de uma aba
   useEffect(() => {
     const handleStorage = (e: StorageEvent) => {
+      if (e.key === AUTH_SESSION_STORAGE_KEY) return;
       if (!e.key || e.key.startsWith('avanty_gestao_')) {
         const reloaded = activeRepository.loadSnapshot();
+        storageReadBlockedRef.current = Boolean(reloaded.readCorrupted);
+        readCorruptionErrorRef.current = reloaded.readCorrupted ? reloaded.error || null : null;
         dbRef.current = reloaded.snapshot;
         setDb(reloaded.snapshot);
         if (reloaded.error) {
           setPersistenceError(reloaded.error);
+        } else {
+          setPersistenceError(null);
         }
       }
     };
@@ -464,10 +535,14 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!activeCompany?.id) return;
     return syncService.subscribeToCompanyChanges(activeCompany.id, () => {
       const reloaded = activeRepository.loadSnapshot();
+      storageReadBlockedRef.current = Boolean(reloaded.readCorrupted);
+      readCorruptionErrorRef.current = reloaded.readCorrupted ? reloaded.error || null : null;
       dbRef.current = reloaded.snapshot;
       setDb(reloaded.snapshot);
       if (reloaded.error) {
         setPersistenceError(reloaded.error);
+      } else {
+        setPersistenceError(null);
       }
     });
   }, [activeCompany?.id, activeRepository]);
@@ -550,14 +625,33 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   useEffect(() => {
     syncResolvedSession(resolvedAuthSession);
-  }, [resolvedAuthSession, syncResolvedSession]);
+  }, [resolvedAuthSession, sessionDescriptor?.lastActivityAt, syncResolvedSession]);
 
-  // Caso usuário tenha sessão em memória, mas perdeu vínculo/foi bloqueado ou mudou empresa
+  // Caso usuário tenha sessão salva/em memória, valida vínculo ativo e alinha empresa autorizada
   useEffect(() => {
-    if (authenticatedUserId && !currentUser) {
+    if (!authenticatedUserId) return;
+    if (storageReadBlockedRef.current) return;
+    if (!currentUser || allowedCompanyIds.length === 0) {
       clearAuthenticatedSession();
+      return;
     }
-  }, [authenticatedUserId, clearAuthenticatedSession, currentUser]);
+    if (!allowedCompanyIds.includes(activeCompany.id)) {
+      const fallbackCompanyId = allowedCompanyIds[0];
+      if (fallbackCompanyId) {
+        commitDb((prev) => ({
+          ...prev,
+          activeCompanyId: fallbackCompanyId,
+        }));
+      }
+    }
+  }, [
+    activeCompany.id,
+    allowedCompanyIds,
+    authenticatedUserId,
+    clearAuthenticatedSession,
+    commitDb,
+    currentUser,
+  ]);
 
   const companyMembers = useMemo<CompanyMemberView[]>(() => {
     const accountsMap = new Map((db.userAccounts || []).map((u) => [u.id, u]));
@@ -703,7 +797,11 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return { ok: false, error: res.error || 'Não foi possível registrar o proprietário.' };
       }
       if (!options?.deferSession) {
-        setAuthenticatedSession(res.account.id, 'PASSWORD');
+        const sessionRes = setAuthenticatedSession(res.account.id, 'PASSWORD');
+        if (!sessionRes.ok) {
+          setPersistenceError(sessionRes.error || null);
+          return { ok: false, error: sessionRes.error };
+        }
       }
       return { ok: true, recoveryKey: res.recoveryKey };
     },
@@ -793,7 +891,11 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
 
       if (!options?.deferSession) {
-        setAuthenticatedSession(ownerRes.account.id, 'PASSWORD');
+        const sessionRes = setAuthenticatedSession(ownerRes.account.id, 'PASSWORD');
+        if (!sessionRes.ok) {
+          setPersistenceError(sessionRes.error || null);
+          return { ok: false, error: sessionRes.error };
+        }
       }
       return {
         ok: true,
@@ -816,7 +918,11 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!res.ok || !res.account) {
         return { ok: false, error: res.error || 'E-mail ou senha inválidos.' };
       }
-      setAuthenticatedSession(res.account.id, 'PASSWORD');
+      const sessionRes = setAuthenticatedSession(res.account.id, 'PASSWORD');
+      if (!sessionRes.ok) {
+        setPersistenceError(sessionRes.error || null);
+        return { ok: false, error: sessionRes.error };
+      }
       return { ok: true };
     },
     [commitDb, setAuthenticatedSession]
@@ -831,10 +937,6 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             'O acesso rápido por PIN local não substitui o Supabase Auth quando conectado remotamente.',
         };
       }
-      // Sempre limpa eventual sessão anterior ao trocar de operador por PIN
-      if (authUserIdRef.current && authUserIdRef.current !== userId) {
-        clearAuthenticatedSession();
-      }
       const res = await authenticateWithPinInSnapshot(dbRef.current, companyId, userId, pin);
       const saved = commitDb(() => res.snapshot);
       if (!saved.ok) {
@@ -843,10 +945,14 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!res.ok || !res.account) {
         return { ok: false, error: res.error || 'PIN incorreto.' };
       }
-      setAuthenticatedSession(res.account.id, 'PIN');
+      const sessionRes = setAuthenticatedSession(res.account.id, 'PIN');
+      if (!sessionRes.ok) {
+        setPersistenceError(sessionRes.error || null);
+        return { ok: false, error: sessionRes.error };
+      }
       return { ok: true };
     },
-    [clearAuthenticatedSession, commitDb, driverStatus.isRemoteConnected, setAuthenticatedSession]
+    [commitDb, driverStatus.isRemoteConnected, setAuthenticatedSession]
   );
 
   const logout = useCallback(() => {
@@ -999,7 +1105,11 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!res.ok || !res.account) {
         return { ok: false, error: res.error || 'Não foi possível aceitar o convite.' };
       }
-      setAuthenticatedSession(res.account.id, 'PASSWORD');
+      const sessionRes = setAuthenticatedSession(res.account.id, 'PASSWORD');
+      if (!sessionRes.ok) {
+        setPersistenceError(sessionRes.error || null);
+        return { ok: false, error: sessionRes.error };
+      }
       return { ok: true };
     },
     [commitDb, setAuthenticatedSession]
@@ -1439,7 +1549,7 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (nome: string): { ok: boolean; category?: CategoryRecord; error?: string } => {
       const sesCheck = ensureActiveSessionOrExpire();
       if (!sesCheck.ok) return { ok: false, error: sesCheck.error };
-      const companyId = activeCompany.id;
+      const companyId = getActiveCompanyId();
       const auth = authorizeCompanyAction(
         dbRef.current,
         companyId,
@@ -1492,12 +1602,13 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!res.ok) return { ok: false, error: res.error };
       return { ok: true, category: created };
     },
-    [activeCompany.id, commitDb, ensureActiveSessionOrExpire, persistDeniedAuditIfAny]
+    [commitDb, ensureActiveSessionOrExpire, getActiveCompanyId, persistDeniedAuditIfAny]
   );
 
   const getNextAvtCode = useCallback((): string => {
-    return computeNextAvtForCompany(db, activeCompany.id).code;
-  }, [db, activeCompany.id]);
+    const companyId = getActiveCompanyId();
+    return computeNextAvtForCompany(dbRef.current, companyId).code;
+  }, [getActiveCompanyId]);
 
   const addProduct = useCallback(
     (
@@ -1507,7 +1618,7 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ): { ok: boolean; product?: Product; error?: string } => {
       const sesCheck = ensureActiveSessionOrExpire();
       if (!sesCheck.ok) return { ok: false, error: sesCheck.error };
-      const companyId = activeCompany.id;
+      const companyId = getActiveCompanyId();
       const auth = authorizeCompanyAction(
         dbRef.current,
         companyId,
@@ -1586,18 +1697,31 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         finalAvtMatch ? parseInt(finalAvtMatch[1], 10) : counterNumber
       );
 
-      const matchedCategory = (snapshot.categories || []).find(
+      const categoryName = String(data.categoria || 'Mercearia').trim() || 'Mercearia';
+      const now = new Date().toISOString();
+      let matchedCategory = (snapshot.categories || []).find(
         (c) =>
           c.companyId === companyId &&
-          c.nome.trim().toLowerCase() === String(data.categoria || '').trim().toLowerCase()
+          c.nome.trim().toLowerCase() === categoryName.toLowerCase()
       );
+      let newCategoryRecord: CategoryRecord | null = null;
+      if (!matchedCategory) {
+        newCategoryRecord = {
+          id: generateId('cat'),
+          companyId,
+          nome: categoryName,
+          ativa: true,
+          createdAt: now,
+        };
+        matchedCategory = newCategoryRecord;
+      }
 
-      const now = new Date().toISOString();
       const created: Product = {
         ...data,
         id: generateId('prod'),
         companyId,
-        categoryId: data.categoryId || matchedCategory?.id,
+        categoria: categoryName,
+        categoryId: data.categoryId || matchedCategory.id,
         codigoAvt: finalAvt,
         codigoBarras: normalizedEan,
         precoCusto: roundMoney(data.precoCusto),
@@ -1625,6 +1749,25 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             }
           : null;
 
+      const syncItems: SyncQueueItem[] = [];
+      if (newCategoryRecord) {
+        syncItems.push(
+          syncService.createQueueItem(
+            companyId,
+            'category',
+            'UPSERT',
+            newCategoryRecord.id,
+            newCategoryRecord.nome,
+            {
+              operationIntent: 'CREATE',
+              idempotencyKey: `category_create:${companyId}:${newCategoryRecord.id}`,
+              payloadSnapshot: newCategoryRecord,
+              createdAt: now,
+            }
+          )
+        );
+      }
+
       const productSyncItem = syncService.createQueueItem(
         companyId,
         'product',
@@ -1639,7 +1782,8 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           createdAt: now,
         }
       );
-      const syncItems = [productSyncItem];
+      syncItems.push(productSyncItem);
+
       if (initialMovement) {
         syncItems.push(
           syncService.createQueueItem(
@@ -1669,6 +1813,9 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       const res = commitDb((prev) => ({
         ...prev,
+        categories: newCategoryRecord
+          ? [...(prev.categories || []), newCategoryRecord]
+          : prev.categories,
         avtCounters: {
           ...(prev.avtCounters || {}),
           [companyId]: Math.max(prev.avtCounters?.[companyId] || 0, finalCounter),
@@ -1682,7 +1829,7 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (!res.ok) return { ok: false, error: res.error };
       return { ok: true, product: created };
     },
-    [activeCompany.id, commitDb, ensureActiveSessionOrExpire, persistDeniedAuditIfAny]
+    [commitDb, ensureActiveSessionOrExpire, getActiveCompanyId, persistDeniedAuditIfAny]
   );
 
   const updateProduct = useCallback(
@@ -1692,9 +1839,10 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ): MutationResult => {
       const sesCheck = ensureActiveSessionOrExpire();
       if (!sesCheck.ok) return sesCheck;
+      const companyId = getActiveCompanyId();
       const auth = authorizeCompanyAction(
         dbRef.current,
-        activeCompany.id,
+        companyId,
         authUserIdRef.current,
         'gerenciarProdutosEstoque',
         'Editar produto'
@@ -1719,7 +1867,7 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       const snapshot = dbRef.current;
       const target = snapshot.products.find(
-        (p) => p.id === id && p.companyId === activeCompany.id
+        (p) => p.id === id && p.companyId === companyId
       );
       if (!target) {
         return { ok: false, error: 'Produto não encontrado na empresa ativa.' };
@@ -1744,23 +1892,26 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
       }
 
-      const nextCategoryName = data.categoria ?? target.categoria;
+      const nextCategoryName = String(data.categoria ?? target.categoria ?? 'Mercearia').trim() || 'Mercearia';
       const matchedCategory = (snapshot.categories || []).find(
         (c) =>
           c.companyId === target.companyId &&
-          c.nome.trim().toLowerCase() === String(nextCategoryName).trim().toLowerCase()
+          c.nome.trim().toLowerCase() === nextCategoryName.toLowerCase()
       );
 
-      return commitDb((prev) => {
+      let targetFound = false;
+      const commitRes = commitDb((prev) => {
         const currentTarget = prev.products.find(
-          (p) => p.id === id && p.companyId === activeCompany.id
+          (p) => p.id === id && p.companyId === companyId
         );
         if (!currentTarget) return prev;
+        targetFound = true;
         const updatedProduct: Product = {
           ...currentTarget,
           ...data,
           id: currentTarget.id,
           companyId: currentTarget.companyId,
+          categoria: nextCategoryName,
           estoqueAtual: currentTarget.estoqueAtual,
           precoCusto:
             data.precoCusto !== undefined ? roundMoney(data.precoCusto) : currentTarget.precoCusto,
@@ -1779,7 +1930,7 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return {
           ...prev,
           products: prev.products.map((p) =>
-            p.id === id && p.companyId === activeCompany.id ? updatedProduct : p
+            p.id === id && p.companyId === companyId ? updatedProduct : p
           ),
           syncQueue: appendSyncItems(prev.syncQueue, [
             syncService.createQueueItem(
@@ -1797,8 +1948,13 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ]),
         };
       });
+      if (!commitRes.ok) return commitRes;
+      if (!targetFound) {
+        return { ok: false, error: 'Produto não encontrado na empresa ativa.' };
+      }
+      return { ok: true };
     },
-    [activeCompany.id, commitDb, ensureActiveSessionOrExpire, persistDeniedAuditIfAny]
+    [commitDb, ensureActiveSessionOrExpire, getActiveCompanyId, persistDeniedAuditIfAny]
   );
 
   // Exclusão lógica segura (ativo = false), preservando vendas e movimentações históricas
@@ -1806,9 +1962,10 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (id: string): MutationResult => {
       const sesCheck = ensureActiveSessionOrExpire();
       if (!sesCheck.ok) return sesCheck;
+      const companyId = getActiveCompanyId();
       const res = softDeleteProductInSnapshot(
         dbRef.current,
-        activeCompany.id,
+        companyId,
         id,
         new Date().toISOString(),
         authUserIdRef.current
@@ -1819,16 +1976,17 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       return commitDb(() => res.snapshot!);
     },
-    [activeCompany.id, commitDb, ensureActiveSessionOrExpire]
+    [commitDb, ensureActiveSessionOrExpire, getActiveCompanyId]
   );
 
   const reactivateProduct = useCallback(
     (id: string): MutationResult => {
       const sesCheck = ensureActiveSessionOrExpire();
       if (!sesCheck.ok) return sesCheck;
+      const companyId = getActiveCompanyId();
       const res = reactivateProductInSnapshot(
         dbRef.current,
-        activeCompany.id,
+        companyId,
         id,
         new Date().toISOString(),
         authUserIdRef.current
@@ -1839,16 +1997,17 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       return commitDb(() => res.snapshot!);
     },
-    [activeCompany.id, commitDb, ensureActiveSessionOrExpire]
+    [commitDb, ensureActiveSessionOrExpire, getActiveCompanyId]
   );
 
   const registerStockMovement = useCallback(
     (input: StockAdjustmentInput): MutationResult => {
       const sesCheck = ensureActiveSessionOrExpire();
       if (!sesCheck.ok) return sesCheck;
+      const companyId = getActiveCompanyId();
       const res = registerStockMovementInSnapshot(
         dbRef.current,
-        activeCompany.id,
+        companyId,
         input,
         new Date().toISOString(),
         authUserIdRef.current
@@ -1859,7 +2018,7 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       return commitDb(() => res.snapshot!);
     },
-    [activeCompany.id, commitDb, ensureActiveSessionOrExpire]
+    [commitDb, ensureActiveSessionOrExpire, getActiveCompanyId]
   );
 
   const createSale = useCallback(
@@ -2402,7 +2561,7 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!sesCheck.ok) return sesCheck;
     const auth = authorizeCompanyAction(
       dbRef.current,
-      activeCompany.id,
+      getActiveCompanyId(),
       authUserIdRef.current,
       'gerenciarEmpresaConfig',
       'Restaurar dados demonstrativos'
@@ -2421,12 +2580,14 @@ export const GestaoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setPersistenceError(errorMsg);
       return { ok: false, error: errorMsg };
     }
+    storageReadBlockedRef.current = false;
+    readCorruptionErrorRef.current = null;
     dbRef.current = res.snapshot;
     setDb(res.snapshot);
     setPersistenceError(null);
     clearAuthenticatedSession();
     return { ok: true };
-  }, [activeCompany.id, activeRepository, clearAuthenticatedSession, ensureActiveSessionOrExpire, persistDeniedAuditIfAny]);
+  }, [activeRepository, clearAuthenticatedSession, ensureActiveSessionOrExpire, getActiveCompanyId, persistDeniedAuditIfAny]);
 
   const exportBackup = useCallback((): MutationResult => {
     const sesCheck = ensureActiveSessionOrExpire();

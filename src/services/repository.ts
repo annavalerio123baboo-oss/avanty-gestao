@@ -383,6 +383,7 @@ export interface StorageLike {
 export interface LoadSnapshotResult {
   snapshot: AppDatabaseSnapshot;
   error?: string;
+  readCorrupted?: boolean;
   cleanupStats?: SelectiveCleanupStats;
 }
 
@@ -745,6 +746,11 @@ export function persistSnapshotToStorage(
 
     for (const entry of pendingWrites) {
       storage.setItem(entry.key, entry.value);
+      if (storage.getItem(entry.key) !== entry.value) {
+        throw new Error(
+          `A confirmação de gravação em "${entry.key}" falhou no armazenamento local.`
+        );
+      }
     }
 
     // Remove chaves órfãs somente após todas as gravações terem sucesso
@@ -813,7 +819,21 @@ export function loadSnapshotFromStorage(storage: StorageLike | null): LoadSnapsh
       const meta = JSON.parse(metaRaw) as StoredMeta;
       if (meta && Array.isArray(meta.companies) && meta.companies.length > 0) {
         const authRaw = storage.getItem(AUTH_STORAGE_KEY);
-        const parsedAuth = authRaw ? (JSON.parse(authRaw) as StoredAuthRegistry) : null;
+        let parsedAuth: StoredAuthRegistry | null = null;
+        let authCorrupted = false;
+        if (authRaw) {
+          try {
+            const candidateAuth = JSON.parse(authRaw) as StoredAuthRegistry;
+            if (!candidateAuth || typeof candidateAuth !== 'object') {
+              authCorrupted = true;
+            } else {
+              parsedAuth = candidateAuth;
+            }
+          } catch (authErr) {
+            console.error('Falha ao ler registro de autenticação local:', authErr);
+            authCorrupted = true;
+          }
+        }
         const userAccounts: UserAccount[] = Array.isArray(parsedAuth?.userAccounts)
           ? parsedAuth.userAccounts
           : [];
@@ -941,7 +961,7 @@ export function loadSnapshotFromStorage(storage: StorageLike | null): LoadSnapsh
           const pilotSlice = createPilotCantinhoSeedSlice();
           workingSnapshot = normalizeSnapshot({
             ...workingSnapshot,
-            activeCompanyId: pilotSlice.company.id,
+            activeCompanyId: workingSnapshot.activeCompanyId || pilotSlice.company.id,
             companies: [pilotSlice.company, ...workingSnapshot.companies],
             companyOwnershipByCompany: {
               ...(workingSnapshot.companyOwnershipByCompany || {}),
@@ -954,10 +974,22 @@ export function loadSnapshotFromStorage(storage: StorageLike | null): LoadSnapsh
           pilotCompanyAdded = true;
         }
 
+        const hasReadCorruption = partitionErrors.length > 0 || authCorrupted;
+        const corruptionParts: string[] = [];
+        if (authCorrupted) {
+          corruptionParts.push('credenciais/usuários');
+        }
+        if (partitionErrors.length > 0) {
+          corruptionParts.push(`empresa(s) ${partitionErrors.join(', ')}`);
+        }
+        const corruptionMessage = hasReadCorruption
+          ? `Alguns dados locais (${corruptionParts.join(' e ')}) estão corrompidos e não puderam ser lidos integralmente.`
+          : undefined;
+
         const prevCleanupVersion = meta.commercialCleanupVersion ?? 0;
         const needsCommercialCleanup = prevCleanupVersion < CURRENT_COMMERCIAL_CLEANUP_VERSION;
 
-        if (needsCommercialCleanup) {
+        if (needsCommercialCleanup && !hasReadCorruption) {
           const now = new Date().toISOString();
           const backupRes = createPreCleanupBackupInStorage(storage, workingSnapshot, now, {
             overwrite: prevCleanupVersion >= 1,
@@ -984,18 +1016,13 @@ export function loadSnapshotFromStorage(storage: StorageLike | null): LoadSnapsh
             };
           }
 
-          if (partitionErrors.length > 0) {
-            return {
-              snapshot: cleanedSnapshot,
-              cleanupStats: stats,
-              error: `Alguns dados locais da(s) empresa(s) ${partitionErrors.join(', ')} estão corrompidos e não puderam ser lidos integralmente.`,
-            };
-          }
-
           return { snapshot: cleanedSnapshot, cleanupStats: stats };
         }
 
-        if (recovery.recoveredCount > 0 || !meta.identityVersion || pilotCompanyAdded) {
+        if (
+          !hasReadCorruption &&
+          (recovery.recoveredCount > 0 || !meta.identityVersion || pilotCompanyAdded)
+        ) {
           const saveRes = persistSnapshotToStorage(storage, workingSnapshot, {
             commercialCleanupVersion:
               meta.commercialCleanupVersion ?? CURRENT_COMMERCIAL_CLEANUP_VERSION,
@@ -1009,10 +1036,11 @@ export function loadSnapshotFromStorage(storage: StorageLike | null): LoadSnapsh
           }
         }
 
-        if (partitionErrors.length > 0) {
+        if (hasReadCorruption) {
           return {
             snapshot: workingSnapshot,
-            error: `Alguns dados locais da(s) empresa(s) ${partitionErrors.join(', ')} estão corrompidos e não puderam ser lidos integralmente.`,
+            readCorrupted: true,
+            error: corruptionMessage,
           };
         }
 
@@ -1058,6 +1086,7 @@ export function loadSnapshotFromStorage(storage: StorageLike | null): LoadSnapsh
     // preservando os registros existentes e exibindo alerta ao usuário.
     return {
       snapshot: normalizeSnapshot(createCleanCommercialSeedData()),
+      readCorrupted: true,
       error: message,
     };
   }

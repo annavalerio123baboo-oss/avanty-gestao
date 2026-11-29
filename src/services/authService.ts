@@ -1,6 +1,9 @@
 import { getSupabasePublicConfig } from '../lib/supabaseConfig';
 import { AuthSessionState, SessionPolicyConfig } from '../types/domain';
 import { generateCryptographicId } from '../utils/cryptoAuth';
+import type { StorageLike } from './repository';
+
+export const AUTH_SESSION_STORAGE_KEY = 'avanty_gestao_session_v2';
 
 export const DEFAULT_SESSION_POLICY: SessionPolicyConfig = {
   // Sessão por senha expira após 8 horas (jornada padrão de caixa/loja)
@@ -18,6 +21,14 @@ export interface SessionDescriptor {
   issuedAt: string;
   expiresAt: string;
   lastActivityAt: string;
+}
+
+export interface PersistedSessionLoadResult {
+  ok: boolean;
+  session: SessionDescriptor | null;
+  expiredMessage?: string;
+  corrupted?: boolean;
+  error?: string;
 }
 
 export interface SessionValidationResult {
@@ -134,6 +145,155 @@ export function isSessionExpired(
     nowMs,
     policy
   ).valid;
+}
+
+export function getSafeAuthLocalStorage(): StorageLike | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage || null;
+  } catch {
+    return null;
+  }
+}
+
+function sanitizePersistedSession(raw: unknown): SessionDescriptor | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const candidate = raw as Partial<SessionDescriptor>;
+  if (
+    typeof candidate.sessionId !== 'string' ||
+    !candidate.sessionId.trim() ||
+    typeof candidate.userId !== 'string' ||
+    !candidate.userId.trim() ||
+    (candidate.authMethod !== 'PASSWORD' && candidate.authMethod !== 'PIN') ||
+    typeof candidate.issuedAt !== 'string' ||
+    typeof candidate.expiresAt !== 'string' ||
+    typeof candidate.lastActivityAt !== 'string'
+  ) {
+    return null;
+  }
+  return {
+    sessionId: candidate.sessionId,
+    userId: candidate.userId,
+    authMethod: candidate.authMethod,
+    issuedAt: candidate.issuedAt,
+    expiresAt: candidate.expiresAt,
+    lastActivityAt: candidate.lastActivityAt,
+  };
+}
+
+export function persistAuthSession(
+  storage: StorageLike | null,
+  session: SessionDescriptor
+): { ok: boolean; error?: string } {
+  if (!storage) {
+    return {
+      ok: false,
+      error: 'Armazenamento local (localStorage) indisponível para manter a sessão.',
+    };
+  }
+  try {
+    const sanitized: SessionDescriptor = {
+      sessionId: session.sessionId,
+      userId: session.userId,
+      authMethod: session.authMethod,
+      issuedAt: session.issuedAt,
+      expiresAt: session.expiresAt,
+      lastActivityAt: session.lastActivityAt,
+    };
+    const serialized = JSON.stringify(sanitized);
+    storage.setItem(AUTH_SESSION_STORAGE_KEY, serialized);
+    if (storage.getItem(AUTH_SESSION_STORAGE_KEY) !== serialized) {
+      return {
+        ok: false,
+        error: 'A confirmação de gravação da sessão autenticada falhou no armazenamento local.',
+      };
+    }
+    return { ok: true };
+  } catch (err) {
+    const msg =
+      err instanceof Error && err.message
+        ? err.message
+        : 'Não foi possível salvar a sessão autenticada no navegador.';
+    return { ok: false, error: msg };
+  }
+}
+
+export function clearPersistedAuthSession(storage: StorageLike | null): void {
+  if (!storage) return;
+  try {
+    storage.removeItem(AUTH_SESSION_STORAGE_KEY);
+  } catch {
+    // Ignora falha ao remover apenas a chave de sessão; jamais executa localStorage.clear()
+  }
+}
+
+export function loadPersistedAuthSession(
+  storage: StorageLike | null,
+  nowMs: number = Date.now(),
+  policy: SessionPolicyConfig = DEFAULT_SESSION_POLICY,
+  options?: { touch?: boolean }
+): PersistedSessionLoadResult {
+  if (!storage) {
+    return { ok: true, session: null };
+  }
+
+  let raw: string | null = null;
+  try {
+    raw = storage.getItem(AUTH_SESSION_STORAGE_KEY);
+  } catch (err) {
+    return {
+      ok: false,
+      session: null,
+      error:
+        err instanceof Error && err.message
+          ? err.message
+          : 'Não foi possível ler a sessão salva no navegador.',
+    };
+  }
+
+  if (!raw) {
+    return { ok: true, session: null };
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    const sanitized = sanitizePersistedSession(parsed);
+    if (!sanitized) {
+      clearPersistedAuthSession(storage);
+      return {
+        ok: false,
+        session: null,
+        corrupted: true,
+        error: 'Registro de sessão inválido no armazenamento local. Faça login novamente.',
+      };
+    }
+
+    const validation = validateSessionLifecycle(sanitized, nowMs, policy);
+    if (!validation.valid) {
+      clearPersistedAuthSession(storage);
+      return {
+        ok: false,
+        session: null,
+        expiredMessage: validation.message,
+      };
+    }
+
+    if (options?.touch === false) {
+      return { ok: true, session: sanitized };
+    }
+
+    const refreshed = touchSessionDescriptor(sanitized, nowMs);
+    const saveRes = persistAuthSession(storage, refreshed);
+    return { ok: true, session: saveRes.ok ? refreshed : sanitized };
+  } catch {
+    clearPersistedAuthSession(storage);
+    return {
+      ok: false,
+      session: null,
+      corrupted: true,
+      error: 'Dados da sessão autenticada estavam corrompidos e foram redefinidos.',
+    };
+  }
 }
 
 /**

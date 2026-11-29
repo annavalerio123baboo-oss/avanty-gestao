@@ -211,7 +211,9 @@ export const ProductsScreen: React.FC = () => {
     setFormNome('');
     setFormCodigoAvt(getNextAvtCode());
     setFormCodigoEan(prefilledEan);
-    setFormCategoria('Mercearia');
+    setFormCategoria(
+      categoryOptions.includes('Mercearia') ? 'Mercearia' : categoryOptions[0] || 'Mercearia'
+    );
     setFormUnidade('un');
     setFormCusto('');
     setFormVenda('');

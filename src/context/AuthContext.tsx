@@ -1,7 +1,13 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabasePublicConfig } from '../lib/supabaseConfig';
 import {
+  AUTH_SESSION_STORAGE_KEY,
+  clearPersistedAuthSession,
   createLocalAuthSession,
+  DEFAULT_SESSION_POLICY,
+  getSafeAuthLocalStorage,
+  loadPersistedAuthSession,
+  persistAuthSession,
   SessionDescriptor,
   touchSessionDescriptor,
 } from '../services/authService';
@@ -19,7 +25,10 @@ interface AuthContextValue {
   canManageProducts: boolean;
   canDeleteRecords: boolean;
   canViewFinancialReports: boolean;
-  setAuthenticatedSession: (userId: string, method: 'PASSWORD' | 'PIN') => void;
+  setAuthenticatedSession: (
+    userId: string,
+    method: 'PASSWORD' | 'PIN'
+  ) => { ok: boolean; error?: string };
   touchSession: () => void;
   expireSession: (reasonMessage: string) => void;
   clearExpirationNotice: () => void;
@@ -33,10 +42,21 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const supabaseConfig = useMemo(() => getSupabasePublicConfig(), []);
-  const [authenticatedUserId, setAuthenticatedUserId] = useState<string | null>(null);
-  const [authMethod, setAuthMethod] = useState<'PASSWORD' | 'PIN' | null>(null);
-  const [sessionDescriptor, setSessionDescriptor] = useState<SessionDescriptor | null>(null);
-  const [expirationNotice, setExpirationNotice] = useState<string | null>(null);
+  const [initialSessionLoad] = useState(() => loadPersistedAuthSession(getSafeAuthLocalStorage()));
+
+  const [authenticatedUserId, setAuthenticatedUserId] = useState<string | null>(
+    () => initialSessionLoad.session?.userId ?? null
+  );
+  const [authMethod, setAuthMethod] = useState<'PASSWORD' | 'PIN' | null>(
+    () => initialSessionLoad.session?.authMethod ?? null
+  );
+  const [sessionDescriptor, setSessionDescriptor] = useState<SessionDescriptor | null>(
+    () => initialSessionLoad.session ?? null
+  );
+  const sessionDescriptorRef = useRef<SessionDescriptor | null>(initialSessionLoad.session ?? null);
+  const [expirationNotice, setExpirationNotice] = useState<string | null>(
+    () => initialSessionLoad.expiredMessage ?? initialSessionLoad.error ?? null
+  );
 
   const [resolvedSession, setResolvedSession] = useState<AuthSessionState>(() => ({
     mode: 'unauthenticated',
@@ -44,20 +64,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     membership: null,
     permissions: { ...EMPTY_PERMISSIONS },
     allowedCompanyIds: [],
-    authMethod: null,
+    authMethod: initialSessionLoad.session?.authMethod ?? null,
+    sessionId: initialSessionLoad.session?.sessionId,
+    issuedAt: initialSessionLoad.session?.issuedAt,
+    expiresAt: initialSessionLoad.session?.expiresAt,
+    lastActivityAt: initialSessionLoad.session?.lastActivityAt,
     isRemoteAuthEnabled: supabaseConfig.isConfigured,
   }));
 
-  const setAuthenticatedSession = useCallback((userId: string, method: 'PASSWORD' | 'PIN') => {
-    const nextDesc = createLocalAuthSession(userId, method);
-    setAuthenticatedUserId(userId);
-    setAuthMethod(method);
-    setSessionDescriptor(nextDesc);
-    setExpirationNotice(null);
-  }, []);
+  useEffect(() => {
+    sessionDescriptorRef.current = sessionDescriptor;
+  }, [sessionDescriptor]);
+
+  const setAuthenticatedSession = useCallback(
+    (userId: string, method: 'PASSWORD' | 'PIN'): { ok: boolean; error?: string } => {
+      const nextDesc = createLocalAuthSession(userId, method);
+      const saveRes = persistAuthSession(getSafeAuthLocalStorage(), nextDesc);
+      if (!saveRes.ok) {
+        return {
+          ok: false,
+          error:
+            saveRes.error ||
+            'Não foi possível gravar a sessão autenticada no armazenamento local (localStorage).',
+        };
+      }
+      sessionDescriptorRef.current = nextDesc;
+      setAuthenticatedUserId(userId);
+      setAuthMethod(method);
+      setSessionDescriptor(nextDesc);
+      setExpirationNotice(null);
+      return { ok: true };
+    },
+    []
+  );
 
   const touchSession = useCallback(() => {
-    setSessionDescriptor((prev) => (prev ? touchSessionDescriptor(prev) : prev));
+    const prev = sessionDescriptorRef.current;
+    if (!prev) return;
+    const next = touchSessionDescriptor(prev);
+    const saveRes = persistAuthSession(getSafeAuthLocalStorage(), next);
+    if (!saveRes.ok) return;
+    sessionDescriptorRef.current = next;
+    setSessionDescriptor(next);
   }, []);
 
   const clearExpirationNotice = useCallback(() => {
@@ -65,6 +113,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const clearAuthenticatedSession = useCallback(() => {
+    clearPersistedAuthSession(getSafeAuthLocalStorage());
+    sessionDescriptorRef.current = null;
     setAuthenticatedUserId(null);
     setAuthMethod(null);
     setSessionDescriptor(null);
@@ -81,8 +131,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const expireSession = useCallback(
     (reasonMessage: string) => {
+      clearPersistedAuthSession(getSafeAuthLocalStorage());
+      sessionDescriptorRef.current = null;
       setExpirationNotice(reasonMessage);
-      clearAuthenticatedSession();
+      setAuthenticatedUserId(null);
+      setAuthMethod(null);
+      setSessionDescriptor(null);
       setResolvedSession({
         mode: 'unauthenticated',
         user: null,
@@ -94,21 +148,65 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         expirationReason: reasonMessage,
       });
     },
-    [clearAuthenticatedSession, supabaseConfig.isConfigured]
+    [supabaseConfig.isConfigured]
   );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleStorageSync = (e: StorageEvent) => {
+      if (e.key !== AUTH_SESSION_STORAGE_KEY && e.key !== null) return;
+      const reloaded = loadPersistedAuthSession(
+        getSafeAuthLocalStorage(),
+        Date.now(),
+        DEFAULT_SESSION_POLICY,
+        { touch: false }
+      );
+      if (!reloaded.session) {
+        sessionDescriptorRef.current = null;
+        setAuthenticatedUserId(null);
+        setAuthMethod(null);
+        setSessionDescriptor(null);
+        if (reloaded.expiredMessage) {
+          setExpirationNotice(reloaded.expiredMessage);
+        }
+        setResolvedSession({
+          mode: 'unauthenticated',
+          user: null,
+          membership: null,
+          permissions: { ...EMPTY_PERMISSIONS },
+          allowedCompanyIds: [],
+          authMethod: null,
+          isRemoteAuthEnabled: supabaseConfig.isConfigured,
+          ...(reloaded.expiredMessage ? { expirationReason: reloaded.expiredMessage } : {}),
+        });
+        return;
+      }
+      sessionDescriptorRef.current = reloaded.session;
+      setAuthenticatedUserId(reloaded.session.userId);
+      setAuthMethod(reloaded.session.authMethod);
+      setSessionDescriptor(reloaded.session);
+      setExpirationNotice(null);
+    };
+
+    window.addEventListener('storage', handleStorageSync);
+    return () => {
+      window.removeEventListener('storage', handleStorageSync);
+    };
+  }, [supabaseConfig.isConfigured]);
 
   const syncResolvedSession = useCallback(
     (nextSession: AuthSessionState) => {
+      const activeDesc = sessionDescriptorRef.current;
       setResolvedSession({
         ...nextSession,
-        sessionId: sessionDescriptor?.sessionId,
-        issuedAt: sessionDescriptor?.issuedAt,
-        expiresAt: sessionDescriptor?.expiresAt,
-        lastActivityAt: sessionDescriptor?.lastActivityAt,
+        sessionId: activeDesc?.sessionId,
+        issuedAt: activeDesc?.issuedAt,
+        expiresAt: activeDesc?.expiresAt,
+        lastActivityAt: activeDesc?.lastActivityAt,
         isRemoteAuthEnabled: supabaseConfig.isConfigured,
       });
     },
-    [sessionDescriptor, supabaseConfig.isConfigured]
+    [supabaseConfig.isConfigured]
   );
 
   const signInWithPassword = useCallback(
