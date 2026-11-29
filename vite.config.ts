@@ -8,7 +8,7 @@ export default defineConfig(() => {
   const rootDir = import.meta.dirname;
 
   return {
-    base: '/',
+    base: "/avanty-gestao/",
     build: {
       outDir: 'dist',
       emptyOutDir: true,
